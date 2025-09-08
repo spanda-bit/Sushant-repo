@@ -1,0 +1,15 @@
+/**
+ * @author       Tiaan Swart (tswart@deloitte.co.nz)
+ * @date         2019-05-18
+ * @description  fieldset.css
+ * 
+ * CHANGE LOG
+ * 2019-05-18 - Initial Setup of fieldset.css
+ * 2022-08-24 - New CSS custom-bax class
+ **/
+.slds-notify {
+    border-radius: 5px;
+}
+.custom-box {
+     background-color: #f4f6f9;
+}

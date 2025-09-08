@@ -1,0 +1,58 @@
+<template>
+  <lightning-card title={props.title}>
+    <template if:true={props.loading}>
+      <div class="spinnerWrapper">
+        <lightning-spinner
+          alternative-text="Loading"
+          size="large"
+          variant="brand"
+        ></lightning-spinner>
+      </div>
+    </template>
+    <template if:false={props.loading}>
+      <template if:true={props.hasErrors}>
+        <p>Article: {props.articleId}. {props.articleError}</p>
+        <p>Status: {props.status}. {props.statusError}</p>
+      </template>
+      <template if:true={props.showStatus}>
+        <slot name="syncButton"></slot>
+        <div class={props.statusColorClass}>
+          <lightning-icon
+            class="slds-var-m-right_x-small slds-var-m-left_small"
+            icon-name={props.statusIcon}
+            size="small"
+          >
+          </lightning-icon>
+          <b data-id="status-title" class="slds-var-m-top_xx-small">
+            {props.statusTitle}
+          </b>
+        </div>
+        <template if:true={props.showStatusMessage}>
+          <p
+            data-id="status-message"
+            class="slds-var-m-top_medium slds-var-m-left_medium slds-var-m-right_medium"
+          >
+            {props.statusMessage}
+          </p>
+        </template>
+        <template if:true={props.showSyncedVersion}>
+          <p
+            data-id="synced-version"
+            class="slds-var-m-top_medium slds-var-m-left_medium"
+          >
+            Another version of this article is currently synced: Version
+            {props.syncedVersion}
+          </p>
+        </template>
+        <template if:true={props.showLastSync}>
+          <p
+            data-id="last-sync"
+            class="slds-var-m-top_medium slds-var-m-left_medium slds-text-color_weak slds-text-body_small"
+          >
+            Last synced {props.formattedDate}
+          </p>
+        </template>
+      </template>
+    </template>
+  </lightning-card>
+</template>

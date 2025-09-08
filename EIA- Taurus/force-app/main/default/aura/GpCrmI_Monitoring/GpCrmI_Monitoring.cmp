@@ -1,0 +1,45 @@
+<aura:component 
+                controller="GpCrmI_MonitoringController"
+                implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId" 
+                access="global" >
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    <aura:attribute name="recordId" type="String" />
+    <aura:attribute name="isAccountRecord" type="Boolean" default="false"/>
+    <aura:attribute name="isOpportunityRecord" type="Boolean" default="false"/>
+    <aura:attribute name="data" type="Object"/>
+    <aura:attribute name="columns" type="List"/>
+    
+    <aura:attribute name="dataLogs" type="Object"/>
+    <aura:attribute name="columnsLogs" type="List"/>
+    
+    <div class="slds-m-bottom_small">
+        <lightning:button
+                          aura:id="refresh"
+                          label="Refresh"
+                          title="Refresh all these statuses"
+                          onclick="{!c.doInit}"/>
+    </div>
+    
+    <div class="slds-text-heading_small">Sync up records</div>
+    <lightning:datatable
+                         columns="{! v.columns }"
+                         data="{! v.data }"
+                         showRowNumberColumn="false"
+                         hideCheckboxColumn="true"
+                         columnWidthsMode="fixed"
+                         wrapTextMaxLines="2"
+                         keyField="id"
+                         class="slds-m-bottom_small"/>
+    
+    <div class="slds-text-heading_small">Error Logs</div>
+    
+    <lightning:datatable
+                         columns="{! v.columnsLogs }"
+                         data="{! v.dataLogs }"
+                         showRowNumberColumn="false"
+                         hideCheckboxColumn="true"
+                         columnWidthsMode="fixed"
+                         wrapTextMaxLines="2"
+                         keyField="id"/>
+    
+</aura:component>

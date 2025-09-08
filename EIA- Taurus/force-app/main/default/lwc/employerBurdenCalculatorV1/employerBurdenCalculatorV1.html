@@ -1,0 +1,218 @@
+<template>
+    <lightning-card title="Employer Burden Calculator" icon-name="standard:calculator">
+        <div class="slds-p-around_medium">
+            <div class="slds-grid slds-wrap slds-gutters_medium slds-m-bottom_medium">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <lightning-combobox
+                        label="Country"
+                        value={selectedCountry}
+                        placeholder="Select a Country"
+                        options={countryOptions}
+                        onchange={handleCountryChange}
+                        required
+                        class="slds-m-bottom_small">
+                    </lightning-combobox>
+
+                    <template if:true={showSubTerritory}>
+                        <lightning-combobox
+                            label="Sub-Territory"
+                            value={selectedSubTerritory}
+                            placeholder="Select a Sub-Territory"
+                            options={subTerritoryOptions}
+                            onchange={handleSubTerritoryChange}
+                            class="slds-m-bottom_small">
+                        </lightning-combobox>
+                    </template>
+
+                    <template if:true={selectedCountry}>
+                        <div class="slds-m-bottom_small">
+                            <p><strong>Local Currency:</strong> {localCurrency}</p>
+                        </div>
+                    </template>
+<!--onchange={handleAnnualSalaryInputChange}-->
+                    <lightning-input
+                        label="Annual Gross Salary"
+                        value={annualGrossSalaryInput}
+                        type="number"
+                        step="0.01"
+                        required
+                        onchange={handleAnnualSalaryInputChange}
+                        class="slds-m-bottom_small"
+                        placeholder="0.00">
+                    </lightning-input>
+
+                    <template for:each={dynamicFieldData} for:item="fieldObj">
+                        <div key={fieldObj.name} class="slds-m-bottom_small">
+                            <lightning-input
+                                label={fieldObj.name}
+                                value={fieldObj.value}
+                                data-field={fieldObj.name}
+                                onchange={handleInputChange}>
+                            </lightning-input>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <div class="slds-m-top_medium slds-m-bottom_large slds-align_absolute-center">
+                <lightning-button
+                    label="Calculate"
+                    variant="neutral"
+                    onclick={handleCalculateClick} class="slds-m-right_x-small">
+                </lightning-button>
+                <!--
+                <lightning-button
+                    label="Save"
+                    variant="brand"
+                    onclick={handleSaveClick}
+                    disabled={isCalculating}>
+                </lightning-button>-->
+                <div if:true={isCalculating} class="slds-m-left_small">
+                    <lightning-spinner alternative-text="Processing..." size="small"></lightning-spinner>
+                </div>
+            </div>
+
+            <div class="slds-m-bottom_large slds-border_bottom slds-p-bottom_medium">
+                <div class="slds-grid slds-grid_vertical-align-center slds-m-bottom_x-small">
+                    <div class="slds-col slds-size_1-of-2 slds-text-heading_small">totalEmployerBurden:</div>
+                    <div class="slds-col slds-size_1-of-2 slds-text-align_right slds-text-heading_small">
+                        <lightning-formatted-number value={totalCost} format-style="currency" currency-code={localCurrency} maximum-fraction-digits="2"></lightning-formatted-number>
+                    </div>
+                </div>
+                <div class="slds-grid slds-grid_vertical-align-center slds-m-bottom_x-small">
+                    <div class="slds-col slds-size_1-of-2 slds-text-heading_small">Total Employer Burden on top of Salary:</div>
+                    <div class="slds-col slds-size_1-of-2 slds-text-align_right slds-text-heading_small">
+                        <lightning-formatted-number value={totalEmployerBurdenOnTopOfSalary} format-style="currency" currency-code={localCurrency} maximum-fraction-digits="2"></lightning-formatted-number>
+                    </div>
+                </div>
+                <div class="slds-grid slds-grid_vertical-align-center">
+                    <div class="slds-col slds-size_1-of-2 slds-text-heading_small">Total Employer Burden Percentage:</div>
+                    <div class="slds-col slds-size_1-of-2 slds-text-align_right slds-text-heading_small">
+                        <!-- <lightning-formatted-number value={formattedEmployerBurdenPercentage} format-style="percent-fixed" maximum-fraction-digits="0"></lightning-formatted-number>-->
+                         <!--old 1 :{formattedEmployerBurdenPercentage}
+                         new 1: {totalEmployerBurdenPercentage}
+                         test 3:-->
+        <lightning-formatted-number 
+            value={totalEmployerBurdenPercentage} 
+            format-style="percent" 
+            maximum-fraction-digits="2">
+        </lightning-formatted-number>
+
+                    </div>
+                </div>
+            </div>
+
+
+
+<!--Employer Burden Components START v2=============================-->
+
+    <div class="slds-m-top_large">
+        <h2 class="slds-text-heading_medium slds-m-bottom_small">Employer Burden Components:</h2>
+        <div class="slds-box">
+            <div class="slds-grid slds-wrap slds-text-title_bold slds-border_bottom slds-p-bottom_xx-small">
+                <div class="slds-col slds-size_3-of-12">Name</div>
+                <div class="slds-col slds-size_2-of-12 slds-text-align_right">Total cost</div>
+                <div class="slds-col slds-size_2-of-12 slds-text-align_right">Percentage</div>
+                <div class="slds-col slds-size_5-of-12 slds-p-left_xx-small">Notes</div>
+            </div>
+
+            <template for:each={processedBurdenDetails} for:item="component">
+                <div key={component.Id} class="slds-grid slds-wrap slds-border_top slds-p-vertical_x-small">
+                    <div class="slds-col slds-size_3-of-12 slds-truncate" title={component.Name}>{component.Name}</div>
+                    <div class="slds-col slds-size_2-of-12 slds-text-align_right">
+                        <lightning-formatted-number
+                            value={component.TotalCost}
+                            format-style="currency"
+                            currency-code={localCurrency}
+                            minimum-fraction-digits="2"
+                            maximum-fraction-digits="2">
+                        </lightning-formatted-number>
+                    </div>
+                    <div class="slds-col slds-size_2-of-12 slds-text-align_right">
+                        <lightning-formatted-number
+                            value={component.Percentage}
+                            format-style="percent"
+                            minimum-fraction-digits="2"
+                            maximum-fraction-digits="2">
+                        </lightning-formatted-number>
+                    </div>
+                    <div class="slds-col slds-size_5-of-12 slds-p-left_xx-small slds-truncate" title={component.Notes}>{component.Notes}</div>
+                </div>
+            </template>
+        </div>
+        </div>
+<!--Employer Burden Components START v1=============================-->
+
+<!--
+            <div class="slds-m-top_large">
+                <h2 class="slds-text-heading_medium slds-m-bottom_small">Employer Burden Components:</h2>
+                <div class="slds-box">
+                    <div class="slds-grid slds-wrap slds-text-title_bold slds-border_bottom slds-p-bottom_xx-small">
+                        <div class="slds-col slds-size_4-of-12">Name</div>
+                        <div class="slds-col slds-size_2-of-12 slds-text-align_right">Total cost</div>
+                        <div class="slds-col slds-size_2-of-12 slds-text-align_right">Percentage</div>
+                        <div class="slds-col slds-size_4-of-12 slds-p-left_xx-small">Notes</div>
+                    </div>
+
+                    <template for:each={processedBurdenDetails} for:item="component">
+                        <div key={component.Id} class="slds-grid slds-wrap slds-border_top slds-p-vertical_x-small">
+                            <div class="slds-col slds-size_4-of-12 slds-truncate" title={component.Name}>{component.Name}</div>
+                            <div class="slds-col slds-size_2-of-12 slds-text-align_right">
+                                <lightning-formatted-number
+                                    value={component.TotalCost}
+                                    format-style="currency"
+                                    currency-code={localCurrency}
+                                    minimum-fraction-digits="2"
+                                    maximum-fraction-digits="2">
+                                </lightning-formatted-number>
+                            </div>
+                            <div class="slds-col slds-size_2-of-12 slds-text-align_right">
+                                <lightning-formatted-number
+                                    value={component.Percentage}
+                                    format-style="percent"
+                                    minimum-fraction-digits="2"
+                                    maximum-fraction-digits="2">
+                                </lightning-formatted-number>
+                            </div>
+                            <div class="slds-col slds-size_4-of-12 slds-p-left_xx-small slds-truncate" title={component.Notes}>{component.Notes}</div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+            <div class="slds-m-top_medium slds-border_top slds-p-top_medium">
+                <div class="slds-grid slds-grid_vertical-align-center slds-m-bottom_x-small">
+                    <div class="slds-col slds-size_1-of-2 slds-text-heading_small">totalEmployerBurden:</div>
+                    <div class="slds-col slds-size_1-of-2 slds-text-align_right slds-text-heading_small">
+                        <lightning-formatted-number value={totalCost} format-style="currency" currency-code={localCurrency} maximum-fraction-digits="2"></lightning-formatted-number>
+                    </div>
+                </div>
+                <div class="slds-grid slds-grid_vertical-align-center slds-m-bottom_x-small">
+                    <div class="slds-col slds-size_1-of-2 slds-text-heading_small">Total Employer Burden on top of Salary:</div>
+                    <div class="slds-col slds-size_1-of-2 slds-text-align_right slds-text-heading_small">
+                        <lightning-formatted-number value={totalEmployerBurdenOnTopOfSalary} format-style="currency" currency-code={localCurrency} maximum-fraction-digits="2"></lightning-formatted-number>
+                    </div>
+                </div>
+                <div class="slds-grid slds-grid_vertical-align-center">
+                    <div class="slds-col slds-size_1-of-2 slds-text-heading_small">Total Employer Burden Percentage:</div>
+                    <div class="slds-col slds-size_1-of-2 slds-text-align_right slds-text-heading_small">
+                        <lightning-formatted-number 
+                            value={totalEmployerBurdenPercentage} 
+                            format-style="percent" 
+                            maximum-fraction-digits="2">
+                        </lightning-formatted-number>
+                    </div>
+                </div>
+            </div>
+        -->
+
+<!--Employer Burden Components END=============================-->
+            <div class="slds-m-top_large slds-border_top slds-p-top_small">
+                <div class="slds-grid slds-grid_vertical-align-center slds-m-bottom_medium"> 
+                    <div class="slds-col slds-size_1-of-1 slds-text-color_weak slds-text-body_small">
+                        This is an estimate based on the salary level and selected criteria.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </lightning-card>
+</template>

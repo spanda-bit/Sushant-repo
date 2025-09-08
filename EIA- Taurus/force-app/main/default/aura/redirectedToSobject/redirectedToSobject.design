@@ -1,0 +1,6 @@
+<design:component>
+	<design:attribute name="recId" label="Record Id" placeholder="Record Id" required="true"/>
+     <design:attribute name="nextButton" label="Next Button Label" default="Next"/>
+    <design:attribute name="onFinalPage" label="On Final Page?" default="false"/>
+    <design:attribute name="buttonClick" label="Button Click (for output use only)" />
+</design:component>

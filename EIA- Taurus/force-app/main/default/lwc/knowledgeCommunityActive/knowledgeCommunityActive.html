@@ -1,0 +1,14 @@
+<template>
+    <lightning-card  title="Latest Updated Articles" icon-name="standard:category">
+       
+            <div>
+                <lightning-datatable
+                        key-field="id"
+                        data={data}
+                        hide-checkbox-column="true"
+                        columns={columns}>
+                </lightning-datatable>
+            </div>
+      
+    </lightning-card>
+</template>

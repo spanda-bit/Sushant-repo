@@ -1,0 +1,9 @@
+<template>
+    <div class="slds-card">
+        <p>Selected {pickListLabel} Id: {dataRecord.Id}</p>
+        <p>Selected {pickListLabel} Name: {dataRecord.Name}</p>
+        <!-- dynamic picklist component -->
+        <c-search-data-dynamic-picklist-cmp object-api-name ={objectApiName} fields ={fields} filter-condition ={filterCondition}
+            pick-list-label ={pickListLabel} ondataselectedevent={handleCountrySelected} ondataclearevent={handleClear} display-field ={displayField}></c-search-data-dynamic-picklist-cmp>
+    </div>
+</template>

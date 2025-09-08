@@ -1,0 +1,30 @@
+.custom-box {
+  overflow: hidden;
+}
+
+.ghost {
+  opacity: 0.4;
+}
+
+.chosen {
+  color: #fff;
+  background-color: #b0c4df;
+}
+
+.custom_title {
+  margin-top: -10px;
+}
+
+.position_button {
+  right: 15px;
+}
+
+.article-properties td {
+  border-bottom: 1px solid #e8eae4;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.spinnerWrapper {
+  height: 90px;
+}

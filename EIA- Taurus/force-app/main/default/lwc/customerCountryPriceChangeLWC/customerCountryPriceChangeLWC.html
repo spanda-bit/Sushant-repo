@@ -1,0 +1,32 @@
+<template>
+    <lightning-card title="Customer/Country Price Change" icon-name="custom:custom14">
+        <div class="slds-m-around_medium">
+            <lightning-input type="file" accept=".csv"
+            label="Select .CSV file" onchange={openfileUpload}></lightning-input>
+            </br>            
+            <p><b>Selected File: </b><template if:true={fileName}> {fileName}</template></p>
+        </br>       
+        <lightning-button disabled={showData} variant="brand" label="Submit" title="Submit" onclick={handleSubmit} ></lightning-button>
+    </div><!-- <template lwc:if={showData}>
+            <div style="width:100%">
+                <lightning-datatable
+                        key-field="AccountId"
+                        data={fileData.data}
+                        columns={columns}>
+                </lightning-datatable>
+            </div>
+            <lightning-button variant="brand" label="Submit" title="Submit" onclick={handleSubmit} class="slds-m-left_x-small"></lightning-button>
+        </template>
+        <template lwc:else>
+            <div class="slds-m-around_medium">
+                <lightning-input type="file" accept=".csv"
+                label="Select .CSV file" onchange={openfileUpload}></lightning-input>
+            </div>
+            <template if:true={fileData}>
+                <p>{fileData.filename}</p></br>
+            </template>
+        </template>    -->
+    </lightning-card>
+
+   
+</template>

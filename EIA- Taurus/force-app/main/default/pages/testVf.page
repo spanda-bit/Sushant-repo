@@ -1,0 +1,722 @@
+<apex:page standardController="Quote_Summary__c" extensions="vistraQuotePDFGeneratorController" applyBodyTag="false" renderAs="pdf" showHeader="false" standardStylesheets="false">
+    
+    <head> 
+        <style>
+            @font-face {
+            font-family: 'PolySansSlim';
+            src: url(data:font/truetype;charset=utf-8;base64,AAEAAA... ) format('truetype');
+            }
+            body { font-family: 'PolySansSlim', sans-serif;
+            }
+            /*-------------page setup-------------*/
+            @page {
+            size: A4 ; /* Use landscape to fit the wide table */
+            margin: 15px;
+            margin-bottom: 100px;
+            @top-center {
+            content: element(header);
+            }
+            @bottom-right {
+            content: element(footer);
+            }
+            }
+            div.header {
+            padding: 50px;
+            position: running(header);
+            }
+            div.footer {            
+            display: block;
+            padding: 5px;
+            font-size:11px;
+            position: running(footer);
+            }
+            /*-------------page setup end-------------*/
+            .heading_text{
+            margin-top: 90px;
+            }
+            .vistra_check{
+             padding-right: 10px;
+            }
+            /*-------------Remote Workforce Needs-------------*/
+            .checkClass{
+            width:45px;
+            }
+            /*-------------Remote Workforce Needs end-------------*/
+            /*-------------pricing table css-------------*/
+            
+            .main-table {
+            border-collapse: collapse;
+            }
+            
+            .main-table th, .main-table td {
+            padding: 5px;
+            text-align: center;
+            vertical-align: middle;
+            }
+            .solid_white_Border{
+            border-bottom: 0.5px solid white;
+            }
+            .solid_gray_Border{
+            border-bottom: 0.5px solid gray;
+            }
+            /* Header colors */
+            .header-dark-blue { background-color: #001699; color: white; }
+            .header-light-blue { background-color: #4084FF; color: white; }
+            .header-aqua { background-color: #24F2E3; color: black; }
+            .header-purple { background-color: #5600F1; color: white; }
+            .header-green { background-color: #56C900; color: white; }
+            
+            /* Text styling */
+            .title-text {
+            font-weight: bold;
+            font-size: 14pt;
+            color: blue; /*#A020F0; Purple color */
+            padding-bottom: 15px;
+            }
+            
+            .note-text {
+            text-align: center;
+            font-weight: bold;
+            font-size: 13px;
+            padding-bottom: 10px;
+            }
+            
+            .note-text-red {
+            color: #EE0000;
+            padding-bottom: 16px;
+            text-align: left;
+            width:99%;
+            }
+            
+            .footer-text {
+            color: red;
+            font-size: 10px;
+            font-weight: bold;
+            text-align: center;
+            padding-top: 5px;
+            vertical-align: top;
+            }
+            
+            /* Column widths */
+            .col-country { width: 8%; }
+            .col-benefits { width: 7%; }
+            .col-burden { width: 9%; }
+            .col-levy { width: 5%; }
+            .col-compensation { width: 8%; }
+            .col-employment-cost { width: 9%; }
+            .col-fee { width: 7%; }
+            .col-total-monthly { width: 8%; }
+            .col-total-annual { width: 8%; }
+            .col-operator { width: 2%; }
+            .col-spacer { width: 2%; }
+            
+            
+            .styled-table {
+            width: 100%;
+            border-collapse: collapse; /* Merges cell borders for a clean look */
+            text-align: center;
+            }
+            
+            .styled-table th, .styled-table td {
+            border: 0.5px solid black; /* Creates the black borders */
+            padding: 15px 0 15px 0; /* Adds space inside the cells */
+            vertical-align: middle;
+            font-size: 14px;
+            }
+            
+            /* Styles for the blue header row */
+            .styled-table th {
+            background-color: #2AA6FF; /* A standard blue color */
+            color: white;
+            width: 50%;
+            }
+            /* Styles for the red data text */
+            .data-cell strong {
+            color: red;
+            font-weight: bold; /* Use 'normal' if you only want the color, or 'bold' */
+            }
+            /*-------------pricing table css end-------------*/
+            
+            /*-------------notes table Additional info-------------*/
+            
+            .notes-table {
+            width: 98%;
+            border-collapse: collapse; /* Ensures clean spacing */
+            font-size:13px;
+            }
+            
+            /* Style for the cell containing the checkmark */
+            .check-cell {
+            width: 20px; /* Keeps the checkmark column narrow */
+            padding-right: 8px; /* Adds space between the check and the text */
+            vertical-align: top; /* Aligns the check to the top of the text */
+            }
+            
+            /* Style for the cell containing the text */
+            .text-cell {
+            vertical-align: top; /* Aligns the text to the top */
+            }
+            
+            /* Adds vertical space between each list item */
+            .notes-table td {
+            padding-bottom: 12px;
+            }
+            
+            /* Makes the text inside tags red */
+            .notes-table strong {
+            color: red;
+            }
+            
+            /* Controls the size of the checkmark icon */
+            .check-icon {
+            /*width: 10px;
+            height: 15px;*/
+            }
+            /*-------------notes table Additional info end-------------*/ 
+            /*-------------Country Specific Footnotes-------------*/
+            .notes-table strong {
+            color: red;
+            }
+            .bullet_check{
+            /*width: 10px;*/
+            }
+            .bullet_circle{
+            width: 6px;
+            }
+            .vertical_align{
+            vertical-align: top;
+            }
+            .bullet_Padding{
+            padding-right: 13px;
+            }
+            .bullet_Padding_CSF{
+            padding-right: 24px;
+            }
+            /*-------------Country Specific Footnotes end-------------*/
+            
+            /*-------------Next Step-------------*/
+            .nextSteps_main-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            }
+            
+            /* --- STYLES FOR THE MAIN COLUMNS --- */
+            .left-column {
+            width: 55%;
+            vertical-align: top;
+            }
+            
+            .right-column {
+            width: 45%;
+            padding-left: 20px;
+            }
+            
+            /* --- TEXT AND TITLE STYLES --- */
+            
+            
+            /* --- STYLES FOR THE NUMBERED LIST --- */
+            .list-table {
+            border-collapse: collapse;
+            width: 100%;
+            }
+            
+            .number-cell {
+            width: 25px;
+            font-weight: bold;
+            vertical-align: top;
+            }
+            
+            .text-cell {
+            vertical-align: top;
+            padding-bottom: 15px; /* Space between list items */
+            }
+            
+            /* --- STYLES FOR THE SUB-BULLET LIST --- */
+            .sub-list-table {
+            margin-top: 8px; /* Space between parent and sub-list */
+            margin-left: 23px;
+            border-collapse: collapse;
+            width: 100%
+            }
+            
+            .bullet-cell {
+            width: 15px;
+            vertical-align: top;
+            font-size: 24px;        
+            width: 10%;
+            }
+            .sub-list-table-text{
+            width: 90%;
+            }
+            /*-------------Next Step end-------------*/
+            
+        </style>
+    </head>
+    <body style="padding-left: 5mm;padding-right: 5mm;padding-top: 5mm;padding-bottom: 5mm;">
+        <div class="content" style="margin-left:10px;margin-right:10px;">            
+            <!---------------Header Footer--------------->
+            <div class="header">
+                <div style="margin-left:20px;"><apex:image width="600" url="{!URLFOR($Resource.Vistra_DocHeader)}" />
+                </div>
+            </div>
+            <div class="footer">
+                <div style="right:0;position: absolute;">&copy; Globalization Partners. All rights reserved.</div>
+            </div>
+            <!---------------Header Footer end--------------->
+            <!---------------Remote Workforce Needs--------------->
+            <div style="margin-left:40px;">
+                <p class="heading_text">
+                    <strong class="title-text">One Partner for All Your Remote Workforce Needs</strong>
+                </p>
+                <table style="width:100%;font-size:14px;">
+                    <tr>
+                        <td style="width:65%;padding: 0;">
+                            <table style="width:100%;">
+                                <tr>
+                                    <td class="vistra_check" style="width: 1%;">
+                                        <img width="20" alt="Purple tick" src="{!URLFOR($Resource.Vistra_Check)}" />
+                                    </td>
+                                    <td>
+                                        <p>Turnkey access to hire in <strong>180+ countries through our worldwide entities</strong>.</p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="vistra_check">
+                                        <img width="20" alt="Purple tick" src="{!URLFOR($Resource.Vistra_Check)}" />
+                                    </td>
+                                    <td>
+                                        <p><strong>Scale fast</strong> and have the <strong>flexibility</strong> to test out new markets with one global partner.</p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="vistra_check">
+                                        <img width="20" alt="Purple tick" src="{!URLFOR($Resource.Vistra_Check)}" />
+                                    </td>
+                                    <td>
+                                        <p style="margin-top:-3px">Manage the end-to-end professional lifecycle from <strong>employment contracts</strong> to <strong>payroll, taxes &amp; benefits, reporting</strong> and <strong>compliance</strong> through our industry leading <strong> Global Employment Platform™.</strong></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="vistra_check">
+                                        <img width="20" alt="Purple tick" src="{!URLFOR($Resource.Vistra_Check)}" />
+                                    </td>
+                                    <td>
+                                        <p><strong>Shift the burden of labor law and compliance</strong> from your shoulders to ours.</p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="vistra_check">
+                                        <img width="20" alt="Purple tick" src="{!URLFOR($Resource.Vistra_Check)}" />
+                                    </td>
+                                    <td>
+                                        <p style="margin-top:-5px">Access to <strong>in-country global experts</strong> on employment law, compensation, and global mobility.</p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="vistra_check">
+                                        <img width="20" alt="Purple tick" src="{!URLFOR($Resource.Vistra_Check)}" />
+                                    </td>
+                                    <td>
+                                        <p style="margin-top:-3px"><strong>Go with time tested experience, </strong>G-P created the EOR industry and have been in business for more than a decade.</p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                        
+                        <td style="width:35%;padding: 0;" valign="middle">
+                            <table style="width: 100%;">
+                                <tr>
+                                    <td align="center">
+                                        <img style="width:325px" alt="A map of the world" src="{!URLFOR($Resource.Vistra_WordMap)}" />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td align="center" style="padding-top: 15px;">
+                                        <p style="margin:0; padding:0;">
+                                            <img alt="Serviceable country indicator" src="{!URLFOR($Resource.Vistra_Squire)}"/>&nbsp;Serviceable Countries
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <!---------------Remote Workforce Needs end--------------->
+            <!---------------Third Party Reviews and Customer Stories--------------->
+            <div style="margin-left:40px;margin-right:75px;">
+                <p class="heading_text">
+                    <strong class="title-text">Third Party Reviews and Customer Stories</strong>
+                </p>
+                <table style="width:100%; border-collapse: collapse;font-size:14px;">
+                    <tr style="margin-bottom: 5px;">
+                        <td style="width:7%; vertical-align: top; padding-right: 15px;">
+                            <img style="width:72%; " alt="A pink star and a ribbon" src="{!URLFOR($Resource.Vistra_StarBadge)}" />
+                        </td>
+                        <td style="width:93%; vertical-align: top;">
+                            Third party validation is really important when choosing a provider, which is
+                            why we are very proud to be <strong>recognised as the industry leader</strong>
+                            by independent analysts,
+                            <a href="https://www.globalization-partners.com/news/g-p-fourth-time-industry-leader-nelson-hall-global-eor-analysis/">Nelson Hall</a>,
+                            <a href="https://www.globalization-partners.com/news/g-p-eor-leader-solutions-peak-matrix-assessment-2024/">Everest Group</a>
+                            and
+                            <a href="https://www.globalization-partners.com/news/iec-group-named-g-p-eor-leader-2024/">IEC Group</a>.
+                        </td>
+                        <td></td>
+                    </tr>
+                    <tr style="height:15px;"> <!--Ertra Vertical Spacing-->
+                        <td colspan="2"></td>
+                    </tr>                
+                    <tr >
+                        <td style="width:7%; vertical-align: top; padding-right: 15px;">
+                            <img style="width:72%;" alt="A purple circle with a black background" src="{!URLFOR($Resource.Vistra_G2)}" />
+                        </td>
+                        <td style="width:93%; vertical-align: bottom;">
+                            We were also named <strong>EOR Leader</strong> in G2’s 2024
+                            <a href="https://www.globalization-partners.com/news/g-p-awarded-53-badges-g2-fall-report-2024/">report</a>.
+                        </td>
+                        <td></td>
+                    </tr>
+                    <!--Ertra Vertical Spacing-->
+                    <tr style="height:15px;">
+                        <td colspan="2"></td>
+                    </tr>                
+                    <tr >
+                        <td style="width:7%; vertical-align: top; padding-right: 15px;">
+                            <img style="width:72%;" alt="A group of people with a globe" src="{!URLFOR($Resource.Vistra_PeopleGloabIcon)}" />
+                        </td>
+                        <td style="width:93%; vertical-align: bottom;">
+                            Discover how our customers <strong>unlock the power</strong> of the everywhere workforce
+                            <a href="https://www.globalization-partners.com/case-studies/">here</a>.
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <!---------------Third Party Reviews and Customer Stories end--------------->
+            <!---------------Page Break--------------->
+            <div style="page-break-after: always;"></div>
+            <!---------------Page Break end--------------->
+            <!---------------Prime Features--------------->
+            <div style="margin-left:40px;width:100%;">
+                <p  class="heading_text"><strong class="title-text">Prime Features</strong></p>
+                <div style="padding-top:40px;">
+                    <strong>
+                        <img width="90%" alt="A screenshot of a video game" src="{!URLFOR($Resource.Vistra_PrimeFeatures)}"/>
+                    </strong>
+                </div>
+            </div>
+            <!---------------Prime Features end--------------->
+            <!---------------Page Break--------------->
+            <div style="page-break-after: always;"></div>
+            <!---------------Page Break end--------------->
+            <!---------------Pricing--------------->
+            <div style="margin-left:40px;">
+                <div class="title-text heading_text">Pricing</div>            
+                <div class="note-text" style="padding-top:25px;">
+                    All figures listed in <strong style="color:#EE0000; ">{!Quote_Summary__c.Billing_Currency__c}</strong>
+                </div>
+            </div>
+            <table style="margin-left:-3%;" class="main-table">
+                <thead style="font-size: 12px;">
+                    <tr>
+                        <th colspan="4" style="border:none;"></th>
+                        <th style="border:none;"></th>
+                        <th class="solid_white_Border header-light-blue">A</th>
+                        <th style="border:none;"></th>
+                        <th class="solid_white_Border header-aqua">B</th>
+                        <th style="border:none;"></th>
+                        <th class="solid_white_Border header-purple">C</th>
+                        <th style="border:none;"></th>
+                        <th colspan="2" class="solid_white_Border header-green">TOTAL</th>
+                    </tr>
+                    
+                    <tr>
+                        <th class="header-dark-blue col-country">Country</th>
+                        <th class="header-dark-blue col-benefits">Avg. Monthly Benefits Cost</th>
+                        <th class="header-dark-blue col-burden">Maximum Employer Burden (used in Estimates)</th>
+                        <th class="header-dark-blue col-levy">Local Levy</th>
+                        <th class="col-spacer" style="color:white">-</th>
+                        <th class="header-light-blue col-compensation">Average Monthly Compensation</th>
+                        <th class="col-operator">+</th>
+                        <th class="header-aqua col-employment-cost">Monthly Cost of Compliant Employment</th>
+                        <th class="col-operator">+</th>
+                        <th class="header-purple col-fee">Monthly Fee</th>
+                        <th class="col-operator">=</th>
+                        <th class="header-green col-total-monthly">Monthly Cost</th>
+                        <th class="header-green col-total-annual">Annual Cost</th>
+                    </tr>                        
+                    <tr>
+                        <td class="header-dark-blue"></td>
+                        <td class="header-dark-blue"></td>
+                        <td class="header-dark-blue"></td>
+                        <td class="header-dark-blue"></td>
+                        <td></td>
+                        <td class="header-light-blue">Base + Variable</td>
+                        <td></td>
+                        <td class="header-aqua">See note below</td>
+                        <td></td>
+                        <td class="header-purple"></td>
+                        <td></td>
+                        <td class="header-green"></td>
+                        <td class="header-green"></td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <apex:repeat value="{!Output_Details_JSON}" var="row">
+                        <tr style="font-size:13px">
+                            <td class="solid_gray_Border">{!row.country}*<apex:outputPanel rendered="{!row.quantity > 1}">x{!row.quantity}</apex:outputPanel></td><!--Brazil* x2-->
+                            <td class="solid_gray_Border">{!currencySymbol}{!row.averageBenefitsCost}</td>
+                            <td class="solid_gray_Border">{!currencySymbol}{!row.eebRate}</td>
+                            <td class="solid_gray_Border">{!currencySymbol}{!row.localLevyRate}</td>
+                            <td></td>
+                            <td class="solid_gray_Border">{!currencySymbol}{!row.averageMonthlyCompensation}</td>
+                            <td></td>
+                            <td class="solid_gray_Border">{!currencySymbol}{!row.monthlyCostCompliantEmployment}</td>
+                            <td></td>
+                            <td class="solid_gray_Border">{!currencySymbol}{!row.monthlyFees}</td>
+                            <td></td>
+                            <td class="solid_gray_Border">{!currencySymbol}{!row.totalMonthlyCost}</td>
+                            <td class="solid_gray_Border">{!currencySymbol}{!row.expectedAnualCost}</td>
+                        </tr>
+                     <!--   <tr style="font-size:13px">
+                            <td class="solid_gray_Border">{!currencySymbol}{!row.country}*<apex:outputPanel rendered="{!row.quantity > 1}">x{!row.quantity}</apex:outputPanel></td>
+                            <td class="solid_gray_Border">{!currencySymbol}$87.65</td>
+                            <td class="solid_gray_Border">{!currencySymbol}35.40%</td>
+                            <td class="solid_gray_Border">N/A</td>
+                            <td></td>
+                            <td class="solid_gray_Border">{!currencySymbol}$10,000</td>
+                            <td></td>
+                            <td class="solid_gray_Border">{!currencySymbol}$3,946</td>
+                            <td></td>
+                            <td class="solid_gray_Border">{!currencySymbol}$789</td>
+                            <td></td>
+                            <td class="solid_gray_Border">{!currencySymbol}$14,735</td>
+                            <td class="solid_gray_Border">{!currencySymbol}$191,555</td>
+                        </tr>
+                        <tr style="font-size:15px; white-space: normal !important;  word-wrap: break-word !important; word-break: break-word !important;">
+                            <td class="solid_gray_Border col-country footer-text">Country (note * as per LWC)<br/>x Quantity column in Output_ Details_JSON__c<br/>json, only if greater than 1</td>
+                            <td class="solid_gray_Border col-benefits footer-text">Average Benefits Cost</td>
+                            <td class="solid_gray_Border col-burden footer-text">EEB Rate</td>
+                            <td class="solid_gray_Border col-levy footer-text">Local Levy Rate</td>
+                            <td class="col-spacer"></td>
+                            <td class="solid_gray_Border col-compensation footer-text">Average Monthly Compensation</td>
+                            <td class="col-operator"></td>
+                            <td class="solid_gray_Border col-employment-cost footer-text">Monthly Cost of Compliant Employment</td>
+                            <td class="col-operator"></td>
+                            <td class="solid_gray_Border col-fee footer-text">Monthly Fees<br/>(note no original price with strikethrough should be included)</td>
+                            <td class="col-operator"></td>
+                            <td class="solid_gray_Border col-total-monthly footer-text">Total Monthly Cost</td>
+                            <td class="solid_gray_Border col-total-annual footer-text">Expected Annual Cost</td>
+                        </tr>
+                    --></apex:repeat>
+                </tbody>
+            </table>           
+            <div  style="padding-top:55px;"></div>
+            <!--Data per Professional-->
+            <table class="styled-table">
+                <thead>
+                    <tr>
+                        <th>One Time Setup Fee per Professional</th>
+                        <th>Transition Admin Fee per Professional</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="data-cell">
+                            <strong>{!Quote_Summary__c.One_Time_Setup_Fee__c}</strong>
+                        </td>
+                        <td class="data-cell">
+                            <strong>{!Quote_Summary__c.Transition_Fee__c}</strong>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <!---------------Pricing end--------------->
+            <!---------------Page Break--------------->
+            <div style="page-break-after: always;"></div>
+            <!---------------Page Break end--------------->
+            <!---------------Additional Items--------------->
+            <div style="margin-left:40px; width:93%">
+                <p class="heading_text">
+                    <strong>Additional Items</strong>
+                </p>        
+                <table class="notes-table">
+                    <tr>
+                        <td class="check-cell bullet_Padding">
+                            <img width="10" class="check-icon" src="{!URLFOR($Resource.Vistra_Check_Small)}" alt="Checkmark"/>
+                        </td>
+                        <td class="text-cell">
+                            Total Cost of Compliant Employment includes costs that you would incur with or without G-P, including employer burden &amp; local levy.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="check-cell bullet_Padding">
+                            <img width="10" class="check-icon" src="{!URLFOR($Resource.Vistra_Check_Small)}" alt="Checkmark"/>
+                        </td>
+                        <td class="text-cell">
+                            We hold a fully refundable deposit of <strong>{!Quote_Summary__c.Deposit_Months__c}</strong> month(s) of total cost of employment, per professional.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="check-cell bullet_Padding">
+                            <img width="10" class="check-icon" src="{!URLFOR($Resource.Vistra_Check_Small)}" alt="Checkmark"/>
+                        </td>
+                        <td class="text-cell">
+                            One-time setup fee goes towards the locally compliant employment contract, payroll registration, benefits enrollment, government forms, and initial onboarding support.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="check-cell bullet_Padding">
+                            <img width="10" class="check-icon" src="{!URLFOR($Resource.Vistra_Check_Small)}" alt="Checkmark"/>
+                        </td>
+                        <td class="text-cell">
+                            *13<sup>th</sup> and 14<sup>th</sup> month payments are billed in the month they fall due, unless otherwise stated. Monthly estimates here are based an annual base + variable compensation averaged across 12 equal months.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="check-cell bullet_Padding">
+                            <img width="10" class="check-icon" src="{!URLFOR($Resource.Vistra_Check_Small)}" alt="Checkmark"/>
+                        </td>
+                        <td class="text-cell">
+                            A one-time fee to cover terminations and resignations of <strong>{!Quote_Summary__c.Billing_Currency__c} {!Quote_Summary__c.Transition_Fee__c}</strong> applies when offboarding a professional. Statutory severance may also be due depending on the country.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="check-cell bullet_Padding">
+                            <img width="10" class="check-icon" src="{!URLFOR($Resource.Vistra_Check_Small)}" alt="Checkmark"/>
+                        </td>
+                        <td class="text-cell">
+                            Not all countries can support expats. Additional cost for visa sponsorship may apply.
+                        </td>
+                    </tr>
+                </table>
+                <!---------------Additional Items end--------------->
+                <!---------------Country Specific Footnotes--------------->
+                <p>
+                    <strong>Country Specific Footnotes</strong>
+                </p>
+                 <table class="" cellpadding="0" cellspacing="0" style="border-collapse: collapse; width: 100%;">
+                    <apex:repeat value="{!countrySpecificFootnotes}" var="row">
+                        <tr>
+                            <td class="vertical_align bullet_Padding_CSF" style="">
+                                <img width="10" class="bullet_check " src="{!URLFOR($Resource.Vistra_Check_Small)}" alt="Checkmark"/>
+                            </td>            
+                            <td>
+                                {!row.country}:
+                            </td>
+                            <td></td>
+                            
+                        </tr>
+                        <tr >
+                            <td class=""></td>
+                            <td class="vertical_align">
+                                <img class="bullet_circle" src="{!URLFOR($Resource.Vistra_Circle_Bullet_Point)}" alt="Bullet"/>
+                            </td>
+                            <td style="padding-bottom:10px;">
+                                <div style="margin-left:-30px;">
+                                    {!row.subPoint}
+                                </div>
+                            </td>
+                        </tr>                        
+                    </apex:repeat>
+                </table>
+
+                
+            </div>
+            <!---------------Country Specific Footnotes end--------------->
+            <!---------------Page Break--------------->
+            <div style="page-break-after: always;"></div>
+            <!---------------Page Break end--------------->
+            <!---------------Next Step--------------->
+            <div style="margin-left:40px;">
+                <p class="heading_text">
+                    <strong class="heading_text title-text">Next Steps</strong>
+                </p>
+                <table class="nextSteps_main-table">
+                    <tr>
+                        <!-- Left Column: Contains all the text content -->
+                        <td class="left-column">               
+                            <!-- sub points -->
+                            <table class="list-table">
+                                <tr>
+                                    <td class="number-cell">1.</td>
+                                    <td class="text-cell">
+                                        Evaluate what is important for you:
+                                        <table class="sub-list-table">
+                                            <tr>
+                                                <td class="bullet-cell">&bull;</td>
+                                                <td class="sub-list-table-text">Does our solution match your business goals?</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="bullet-cell">&bull;</td>
+                                                <td class="sub-list-table-text">
+                                                    <p style="width:90%; margin:0; padding-top:4px">
+                                                        Have you considered the importance of <strong>risk management &amp; compliance</strong> in your evaluation?
+                                                    </p>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="number-cell">2.</td>
+                                    <td class="text-cell">
+                                        Review and sign our Master Agreement <strong>at no cost</strong>.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="number-cell">3.</td>
+                                    <td class="text-cell">
+                                        Meet your Customer Success team and GIA support, and learn about how we <strong>define ‘customer excellence’</strong>.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="number-cell">4.</td>
+                                    <td class="text-cell">
+                                        Onboard your Professional <strong>whenever you are ready</strong> – this is when you will be invoiced for the first time.
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>                
+                        <!-- Right Column: Contains the image -->
+                        <td class="right-column">
+                            <img width = "250px" src="{!URLFOR($Resource.Vistra_PeopleGloab)}" alt="A group of people around the globe"/>
+                        </td>
+                    </tr>
+                </table>
+                <!---------------Next Step end--------------->
+                <!---------------Due Diligence Checklist--------------->
+                <p style="padding-top:60px">
+                    <strong class="title-text">Due Diligence Checklist</strong>
+                </p>
+                <p style="padding-top:15px;font-size:15px;">
+                    With so many providers to choose from, and considering your existing tech stack, view our interactive checklist
+                    <a href="https://www.globalization-partners.com/resources/checklist-employer-of-record-eor/#resource-content">here</a>. Below are some of the key considerations.
+                </p>
+                <div style="padding-top:15px">
+                    <apex:image url="{!URLFOR($Resource.Vistra_DigitalCheckList)}" width="615" height="280"/>
+                    <div style="position: absolute; padding-top:0; margin-top:35px; margin-left: 140px; color: black; font-size: 15px; width: 520px;">
+                        <div>
+                            <p style="padding-top:27px; margin:0px">Have the other providers been fully transparent on all costs including termination?</p>
+                        </div>
+                        <div >
+                            <p style="margin-top:0; padding-top:6px">Does the provider have their <strong>own infrastructure from A-Z</strong>, or do they have shell companies and 3<sup>rd</sup> party providers providing some level of service?</p>
+                        </div>
+                        <div>
+                            <p>What is the providers Service Level Agreement. View ours <a href="https://www.globalization-partners.com/service-level-statement/#gref">here</a>.</p>
+                        </div>
+                        <div>
+                            <p style="margin-top:0; padding-top:5px">Did the provider do a thorough software <strong>platform demo</strong>?</p>
+                        </div>
+                        <div>
+                            <p  style="margin-top:0; padding-top:4px">Did the other providers get <strong>endorsed by your main partners</strong>?</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!---------------Due Diligence Checklist end--------------->
+        </div>        
+    </body>
+</apex:page>

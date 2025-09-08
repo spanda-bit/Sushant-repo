@@ -1,0 +1,25 @@
+.status_success {
+    --sds-c-icon-color-foreground-default: rgb(46, 132, 74);
+    color: rgb(46, 132, 74);
+  }
+  
+  .status_failed {
+    --sds-c-icon-color-foreground-default: rgb(234, 0, 30);
+    color: rgb(234, 0, 30);
+  }
+  
+  .status_warning {
+    --sds-c-icon-color-foreground-default: #ea8200;
+    color: #ea8200;
+  }
+  
+  .status_default,
+  .status_success,
+  .status_failed,
+  .status_warning {
+    display: flex;
+  }
+
+  .spinnerWrapper {
+    height: 90px;
+  }

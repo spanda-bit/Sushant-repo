@@ -1,0 +1,5 @@
+<template>
+    <template for:each={wrapped_records} for:item="w_record">
+       <lightning-vertical-navigation-item label={w_record.categoryName} name={w_record.devName} key={w_record}></lightning-vertical-navigation-item>
+    </template>
+</template>

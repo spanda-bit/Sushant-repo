@@ -1,0 +1,345 @@
+<template>
+  <div class="wrapper">
+    <lightning-card>
+      <template if:true={isSyncInProgess}>
+        <div
+          class="slds-text-heading_medium slds-var-m-bottom_large slds-var-m-left_large"
+        >
+          Syncing Articles
+        </div>
+        <div
+          class="slds-text-heading_small slds-var-m-bottom_large slds-var-m-left_large"
+        >
+          Zendesk:
+        </div>
+        <ul class="syncItemList">
+          <template for:each={loadingData} for:item="data" for:index="index">
+            <li key={data.Id} class="slds-m-bottom_medium">
+              <template if:false={data.finished}>
+                <div class="syncItemWrapper">
+                  <b
+                    class="slds-var-m-top_medium slds-var-m-left_small slds-var-m-right_large syncItemTitle"
+                    >{data.title}</b
+                  >
+                  <div class="spinnerWrapper">
+                    <lightning-spinner
+                      class="slds-var-m-right_x-small slds-var-m-left_small"
+                      alternative-text="Loading"
+                      size="small"
+                      variant="brand"
+                    ></lightning-spinner>
+                  </div>
+                </div>
+              </template>
+              <template if:true={data.finished}>
+                <div class="syncItemWrapper">
+                  <b
+                    class="slds-var-m-top_medium slds-var-m-left_small slds-var-m-right_large syncItemTitle"
+                    >{data.title}</b
+                  >
+                  <lightning-icon
+                    class="slds-icon-utility-success slds-var-m-top_small slds-icon_container status_success"
+                    icon-name="utility:success"
+                    size="small"
+                  ></lightning-icon>
+                </div>
+              </template>
+            </li>
+          </template>
+        </ul>
+        <!-- Intercom Loading state starts -->
+        <div
+          class="slds-text-heading_small slds-var-m-bottom_large slds-var-m-left_large"
+        >
+          Intercom:
+        </div>
+        <ul class="syncItemList">
+          <template for:each={loadingData} for:item="data" for:index="index">
+            <li key={data.Id} class="slds-m-bottom_medium">
+              <template if:false={data.isIntercomSyncFinsihed}>
+                <div class="syncItemWrapper">
+                  <b
+                    class="slds-var-m-top_medium slds-var-m-left_small slds-var-m-right_large syncItemTitle"
+                    >{data.title}</b
+                  >
+                  <div class="spinnerWrapper">
+                    <lightning-spinner
+                      class="slds-var-m-right_x-small slds-var-m-left_small"
+                      alternative-text="Loading"
+                      size="small"
+                      variant="brand"
+                    ></lightning-spinner>
+                  </div>
+                </div>
+              </template>
+              <template if:true={data.isIntercomSyncFinsihed}>
+                <div class="syncItemWrapper">
+                  <b
+                    class="slds-var-m-top_medium slds-var-m-left_small slds-var-m-right_large syncItemTitle"
+                    >{data.title}</b
+                  >
+                  <lightning-icon
+                    class="slds-icon-utility-success slds-var-m-top_small slds-icon_container status_success"
+                    icon-name="utility:success"
+                    size="small"
+                  ></lightning-icon>
+                </div>
+              </template>
+            </li>
+          </template>
+        </ul>
+        <!-- Intercom Loading state end -->
+      </template>
+      <template if:false={isSyncInProgess}>
+        <div
+          class="slds-text-heading_large slds-p-left_medium slds-p-right_medium slds-m-bottom_large"
+        >
+          <b>Sync Articles</b>
+        </div>
+        <template if:true={showToSync}>
+          <div
+            class="slds-p-left_medium slds-p-right_medium slds-m-bottom_xx-large"
+          >
+            <div class="slds-m-bottom_medium">
+              The following articles will be synced to Help Centers:
+            </div>
+            <ul class="slds-list_dotted">
+              <template for:each={articlesToSync} for:item="article">
+                <li key={article.Id} class="slds-m-bottom_small">
+                  {article.Title}
+                </li>
+              </template>
+            </ul>
+          </div>
+        </template>
+        <div
+          class="slds-p-left_medium slds-p-right_medium slds-m-bottom_xx-large"
+        >
+          <template if:true={showSuccessTitle}>
+            <div class="slds-m-bottom_medium">
+              The following articles have been succesfully synced to Zendesk:
+            </div>
+            <ul class="">
+              <template
+                for:each={articleSyncData}
+                for:item="data"
+                for:index="index"
+              >
+                <template if:true={data.success}>
+                  <li key={data.Id} class="slds-m-bottom_large">
+                    <div
+                      if:false={data.ZendeskArchived__c}
+                      class="status_success"
+                    >
+                      <lightning-icon
+                        class="slds-var-m-right_x-small slds-var-m-left_small"
+                        icon-name="utility:success"
+                        size="small"
+                      ></lightning-icon>
+                      <b class="slds-var-m-top_xx-small"
+                        >{data.title}: Published</b
+                      >
+                    </div>
+                    <div
+                      if:true={data.ZendeskArchived__c}
+                      class="status_default"
+                    >
+                      <lightning-icon
+                        class="slds-var-m-right_x-small slds-var-m-left_small"
+                        icon-name="utility:archive"
+                        size="small"
+                      ></lightning-icon>
+                      <b class="slds-var-m-top_xx-small"
+                        >{data.title}: Archived</b
+                      >
+                    </div>
+                  </li>
+                </template>
+              </template>
+            </ul>
+          </template>
+          <template if:true={showFailureTitle}>
+            <div class="slds-m-top_xx-large slds-m-bottom_medium">
+              The following articles failed to sync to Zendesk:
+            </div>
+            <ul class="">
+              <template
+                for:each={articleSyncData}
+                for:item="data"
+                for:index="index"
+              >
+                <template if:true={data.failure}>
+                  <li key={data.Id} class="slds-m-bottom_large">
+                    <div class="status_failed">
+                      <lightning-icon
+                        class="slds-var-m-right_x-small slds-var-m-left_small"
+                        icon-name="utility:warning"
+                        size="small"
+                      ></lightning-icon>
+                      <b class="slds-var-m-top_xx-small">{data.title}: </b>
+                      <span
+                        if:false={data.hasArchiveMessage}
+                        class="slds-var-m-top_xx-small slds-var-m-left_xx-small"
+                        >{data.Status_message__c}</span
+                      >
+                      <span
+                        if:true={data.hasArchiveMessage}
+                        class="slds-var-m-top_xx-small slds-var-m-left_xx-small"
+                        >{data.archiveMessage}</span
+                      >
+                    </div>
+                  </li>
+                </template>
+              </template>
+            </ul>
+          </template>
+          <!-- Intercom success and failure block starts-->
+          <template if:true={showIntercomSuccessTitle}>
+            <div class="slds-m-bottom_medium">
+              The following articles have been succesfully synced to Intercom:
+            </div>
+            <ul class="">
+              <template
+                for:each={intercomArticleSyncData}
+                for:item="data"
+                for:index="index"
+              >
+                <template if:true={data.success}>
+                  <li key={data.Id} class="slds-m-bottom_large">
+                    <div
+                      if:false={data.IntercomArchived__c}
+                      class="status_success"
+                    >
+                      <lightning-icon
+                        class="slds-var-m-right_x-small slds-var-m-left_small"
+                        icon-name="utility:success"
+                        size="small"
+                      ></lightning-icon>
+                      <b class="slds-var-m-top_xx-small"
+                        >{data.title}: Published</b
+                      >
+                    </div>
+                    <div
+                      if:true={data.IntercomArchived__c}
+                      class="status_default"
+                    >
+                      <lightning-icon
+                        class="slds-var-m-right_x-small slds-var-m-left_small"
+                        icon-name="utility:archive"
+                        size="small"
+                      ></lightning-icon>
+                      <b class="slds-var-m-top_xx-small"
+                        >{data.title}: Archived</b
+                      >
+                    </div>
+                  </li>
+                </template>
+              </template>
+            </ul>
+          </template>
+          <template if:true={showIntercomFailureTitle}>
+            <div class="slds-m-top_xx-large slds-m-bottom_medium">
+              The following articles failed to sync to Intercom:
+            </div>
+            <ul class="">
+              <template
+                for:each={intercomArticleSyncData}
+                for:item="data"
+                for:index="index"
+              >
+                <template if:true={data.failure}>
+                  <li key={data.Id} class="slds-m-bottom_large">
+                    <div class="status_failed">
+                      <lightning-icon
+                        class="slds-var-m-right_x-small slds-var-m-left_small"
+                        icon-name="utility:warning"
+                        size="small"
+                      ></lightning-icon>
+                      <b class="slds-var-m-top_xx-small">{data.title}: </b>
+                      <span
+                        if:false={data.hasArchiveMessage}
+                        class="slds-var-m-top_xx-small slds-var-m-left_xx-small"
+                        >{data.StatusMessage__c}</span
+                      >
+                      <span
+                        if:true={data.hasArchiveMessage}
+                        class="slds-var-m-top_xx-small slds-var-m-left_xx-small"
+                        >{data.archiveMessage}</span
+                      >
+                    </div>
+                  </li>
+                </template>
+              </template>
+            </ul>
+          </template>
+          <!-- Intercom success and failure block ends-->
+        </div>
+        <template if:true={showToSkip}>
+          <div
+            class="slds-p-left_medium slds-p-right_medium slds-m-bottom_xx-large"
+          >
+            <div class="slds-m-bottom_medium">
+              The following articles are in Draft status and will not be synced:
+            </div>
+            <ul class="slds-list_dotted">
+              <template for:each={articlesToSkip} for:item="article">
+                <li key={article.Id} class="slds-m-bottom_small">
+                  {article.Title}
+                </li>
+              </template>
+            </ul>
+          </div>
+        </template>
+        <template if:true={showNoArticles}>
+          <div
+            class="slds-p-left_medium slds-p-right_medium slds-m-bottom_xx-large"
+          >
+            <div class="slds-m-bottom_medium">
+              No valid Articles selected for syncing to Help Centers.
+            </div>
+          </div>
+        </template>
+
+        <template if:false={showNoArticles}>
+          <div
+            class="_footer slds-m-bottom_xx-small slds-m-top_xx-small"
+            slot="footer"
+          >
+            <lightning-button
+              label="Cancel"
+              class="slds-m-right_large"
+              onclick={handleCancel}
+            ></lightning-button>
+            <lightning-button
+              label="Sync to Help Centers"
+              onclick={handlePublish}
+            ></lightning-button>
+          </div>
+        </template>
+        <template if:true={showHelpCenterFinish}>
+          <div
+            class="_footerNoArticles slds-m-bottom_xx-small slds-m-top_xx-small"
+          >
+            <lightning-button
+              label="Ok"
+              class="slds-m-right_large"
+              onclick={handleCancel}
+            ></lightning-button>
+          </div>
+        </template>
+        <template if:true={showNoArticles}>
+          <div
+            class="_footerNoArticles slds-m-bottom_xx-small slds-m-top_xx-small"
+            slot="footer"
+          >
+            <lightning-button
+              label="Ok"
+              class="slds-m-right_large"
+              onclick={handleCancel}
+            ></lightning-button>
+          </div>
+        </template>
+      </template>
+    </lightning-card>
+  </div>
+</template>

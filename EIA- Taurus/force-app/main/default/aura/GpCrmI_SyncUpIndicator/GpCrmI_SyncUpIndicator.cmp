@@ -1,0 +1,465 @@
+<aura:component
+                controller="GpCrmI_SyncUpStatusController"
+                implements="flexipage:availableForRecordHome,force:hasRecordId"
+                access="global"
+                >
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    <aura:attribute name="recordId" type="String" />
+    <aura:attribute name="isAccountRecord" type="Boolean" default="false"/>
+    <aura:attribute name="isOpportunityRecord" type="Boolean" default="false"/>
+    <aura:attribute name="gppSent" type="Boolean" default="false"/>
+    <aura:attribute name="syncInProgress" type="Boolean" default="false"/>
+    <aura:attribute name="gppSynced" type="Boolean" default="false" />
+    <aura:attribute name="gppClientLinked" type="Boolean" default="false" />
+    <aura:attribute name="gppSentDate" type="String" />
+    <aura:attribute name="gppSyncedDate" type="String" />
+    <aura:attribute name="gppSyncUpErrorMessage" type="String" default="" />
+    <aura:attribute name="gppSyncedUpErrorMessage" type="String" default="" />
+    <aura:attribute name="gppSyncUpErrorMessageExtended" type="String" default="" />
+    <aura:attribute name="showComponent" type="Boolean" default="false" />
+    <aura:attribute name="showSyncUpWarningMessage" type="Boolean" default="false" />
+    <aura:attribute name="showNewBusinessNotClosed"  type="Boolean" default="false" />
+    <aura:attribute name="showSyncedUpWarningMessage" type="Boolean" default="false" />
+    <aura:attribute name="showReadinessData" type="Boolean" default="false" />
+    
+    <aura:attribute name="showPricingSyncedData" type="Boolean" default="false" />
+    <aura:attribute name="showPricingSyncUpWarningMessage" type="Boolean" default="false" />
+    <aura:attribute name="gppPricingSyncedDate" type="String" />
+    <aura:attribute name="gppPricingSyncUpErrorMessage" type="String" default="" />
+    
+    <aura:attribute name="showDocumentsSyncedData" type="Boolean" default="false" />
+    <aura:attribute name="showDocumentsSyncUpWarningMessage" type="Boolean" default="false" />
+    <aura:attribute name="gppDocumentsSyncedDate" type="String" />
+    <aura:attribute name="gppDocumentsSyncUpErrorMessage" type="String" />
+    
+    <!-- START Interim migration and renegotiation -->
+    <aura:attribute name="showMigRenegotiationCompDate" type="Boolean" default="false" />
+    <aura:attribute name="gppMigRenegotiationCompDate" type="String" />
+    <!-- END -->
+    
+    <aura:attribute name="gppBaseUrl" type="String" />
+    <aura:attribute name="gppClientId" type="String" />
+    
+    <aura:attribute name="showDataPreviewModal" type="Boolean" default="false" />
+    <aura:attribute name="isSyncableRecord" type="Boolean" default="true" />
+    
+    <!-- To listen to when the Opportunity IsWon changed and update our component -->
+    <force:recordData
+                      aura:id="forceRecord"
+                      recordId="{!v.recordId}"
+                      fields="Name,IsWon,StageName"
+                      recordUpdated="{!c.doInit}"
+                      />
+    
+    <aura:if isTrue="{!v.showComponent}">
+        <article class="slds-card">
+            <div class="slds-card__header slds-grid">
+                <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                    <div class="slds-media__figure">
+                        <lightning:icon iconName="action:new_task" size="x-small" />
+                    </div>
+                    <div class="slds-media__body">
+                        <h2 class="slds-card__header-title">
+                            <a
+                               href="#"
+                               class="slds-card__header-link slds-truncate"
+                               title="Accounts"
+                               >
+                                <span>GPP Integration Status</span>
+                            </a>
+                        </h2>
+                    </div>
+                    <div class="slds-no-flex">
+                        <aura:if isTrue="{!v.isSyncableRecord}">
+                            <lightning:button
+                                              aura:id="resync"
+                                              label="Re-sync"
+                                              title="Re-sync"
+                                              onclick="{!c.reSync}"
+                                              />
+                            
+                            <lightning:button
+                                              label="Refresh"
+                                              title="Refresh"
+                                              onclick="{!c.refresh}"
+                                              />
+                        </aura:if>
+                        
+                        
+                        <!-- Do not display this in prod yet -->
+                        <div class="slds-hide">
+                            <aura:if isTrue="{!v.isOpportunityRecord}">
+                                <lightning:buttonIcon
+                                                      iconName="utility:zoomin"
+                                                      alternativeText="Preview"
+                                                      title="Preview"
+                                                      onclick="{!c.openDataPreviewModal}"
+                                                      />
+                            </aura:if>
+                        </div>
+                    </div>
+                </header>
+            </div>
+            
+            <div class="slds-card__body slds-card__body_inner">
+                
+                <aura:if isTrue="{!v.isOpportunityRecord}">
+                    
+                    <aura:if isTrue="{!v.isSyncableRecord}">
+                        
+                        <div class="slds-form-element slds-form-element_readonly">
+                            <span class="slds-form-element__label">Data sent to GPP</span>
+                            <div class="slds-form-element__control">
+                                <div class="slds-form-element__static">
+                                    <aura:if isTrue="{!v.gppSent}">
+                                        <lightning:icon
+                                                        iconName="utility:success"
+                                                        size="small"
+                                                        variant="success"
+                                                        title="{!v.gppSentDate}"
+                                                        />
+                                        
+                                        <span class="slds-text-body_regular slds-m-left_xx-small">
+                                            {!v.gppSentDate}
+                                        </span>
+                                        
+                                        <aura:set attribute="else">
+                                            
+                                            <aura:if isTrue="{!v.syncInProgress}">
+                                                <lightning:icon
+                                                                iconName="utility:clock"
+                                                                size="small"
+                                                                title="Sync in progress."
+                                                                />
+                                                <span class="slds-text-body_regular slds-m-left_small">
+                                                    Sync up in progress
+                                                </span>
+                                                <aura:set attribute="else">
+                                                    <lightning:icon
+                                                                    iconName="utility:success"
+                                                                    size="small"
+                                                                    title="The client was not sent to GPP yet"
+                                                                    />
+                                                    <span class="slds-text-body_regular slds-m-left_xx-small">
+                                                        No
+                                                    </span>
+                                                </aura:set>
+                                            </aura:if>
+                                            
+                                            <aura:if isTrue="{!v.showSyncUpWarningMessage}">
+                                                <div class="slds-m-top_xxx-small">
+                                                    <lightning:icon
+                                                                    iconName="utility:warning"
+                                                                    size="small"
+                                                                    title="Warning"
+                                                                    variant="warning"
+                                                                    />
+                                                    <span class="slds-text-body_regular slds-m-left_xx-small">
+                                                        {!v.gppSyncUpErrorMessage}
+                                                    </span>
+                                                </div>
+                                            </aura:if>
+                                            <aura:if isTrue="{!v.showNewBusinessNotClosed}">
+                                                <div class="slds-m-top_xxx-small">
+                                                    <lightning:icon
+                                                                    iconName="utility:warning"
+                                                                    size="small"
+                                                                    title="Warning"
+                                                                    variant="warning"
+                                                                    />
+                                                    <span class="slds-text-body_regular slds-m-left_xx-small">
+                                                        Close this Opportunity for the Customer to sync to GPP.
+                                                    </span>
+                                                </div>
+                                            </aura:if>
+                                        </aura:set>
+                                    </aura:if>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        
+                        <aura:set attribute="else">
+                            
+                            <div class="slds-text-body_regular slds-text-color_default">
+                                <lightning:icon
+                                                iconName="utility:info"
+                                                size="small"
+                                                variant="info"
+                                                title="info"
+                                                />
+                                
+                                Only Main Record Type and Self Serve opportunities flow to GPP
+                                
+                            </div>
+                            
+                        </aura:set>
+                    </aura:if>
+                    
+                    
+                    
+                </aura:if>
+                
+                <aura:if isTrue="{!v.isAccountRecord}">
+                    <aura:if isTrue="{!v.gppClientLinked}">
+                        
+                        <aura:set attribute="else">
+                            <div class="slds-text-body_regular slds-text-color_default">
+                                <lightning:icon
+                                                iconName="utility:warning"
+                                                size="small"
+                                                variant="warning"
+                                                title="warning"
+                                                />
+                                
+                                This account is not created or linked with GPP. 
+                                
+                            </div>
+                            
+                            <ul class="slds-list_dotted slds-m-top_x-small slds-hide">
+                                <li>
+                                    If this customer already exists in GPP, just make sure the name in Salesforce is exactly the same as GPP.
+                                    After that just click re-sync button. After a while this account will be linked with GPP.
+                                </li>
+                                <li>
+                                    If this is a new customer, it will be created right after an opportunity is closed as won.
+                                </li>
+                            </ul>
+                            
+                        </aura:set>
+                    </aura:if>
+                </aura:if>
+                
+                <!-- For old records we don't know if the client was created or not so we display-->
+                <!-- info only if the synced date is not empty -->
+                <aura:if isTrue="{!v.gppSynced}">
+                    <div class="slds-form-element slds-form-element_readonly">
+                        <aura:if isTrue="{!v.gppClientLinked}">
+                            <span class="slds-form-element__label">
+                                Customer linked with GPP
+                                - <a href="{! v.gppBaseUrl + '/gp/clients/' + v.gppClientId}" target="_blank">{!v.gppClientId}</a>
+                            </span>
+                        </aura:if>
+                        
+                        <div class="slds-form-element__control">
+                            <div class="slds-form-element__static">
+                                
+                                <aura:if isTrue="{!v.showSyncedUpWarningMessage}">
+                                    <lightning:icon
+                                                    iconName="utility:warning"
+                                                    size="small"
+                                                    variant="warning"
+                                                    title="{!v.gppSyncedDate}"
+                                                    />
+                                    <span class="slds-text-body_regular slds-m-left_xx-small slds-text-color_error slds-m-right_xx-small">
+                                        <span title="Last sync up date">{!v.gppSyncedDate} - </span> {!v.gppSyncedUpErrorMessage} 
+                                    </span>
+                                    
+                                    <lightning:icon
+                                                    aura:id="seeMoreIcon"
+                                                    iconName="utility:more"
+                                                    size="xx-small "
+                                                    onclick="{!c.toggleExtendedErrorMessage}"
+                                                    />
+                                    
+                                    <div aura:id="extendedErrorMessage"  
+                                         class="slds-text-body_regular slds-text-color_error slds-hide slds-m-top_xx-small">
+                                        <span class="slds-m-right_xx-small">{!v.gppSyncUpErrorMessageExtended}</span>
+                                        <lightning:icon
+                                                        aura:id="hideIcon"
+                                                        iconName="utility:hide"
+                                                        size="xx-small "
+                                                        onclick="{!c.toggleExtendedErrorMessage}"
+                                                        />
+                                    </div>
+                                    
+                                    <aura:set attribute="else">
+                                        <aura:if isTrue="{!v.gppClientLinked}">
+                                            <lightning:icon
+                                                            iconName="utility:success"
+                                                            size="small"
+                                                            variant="success"
+                                                            title="{!v.gppSyncedDate}"
+                                                            />
+                                            <span class="slds-text-body_regular slds-m-left_xx-small">
+                                                {!v.gppSyncedDate}
+                                            </span>
+                                        </aura:if>
+                                    </aura:set> 
+                                </aura:if>
+                                
+                            </div>
+                        </div>
+                    </div>
+                    
+                </aura:if>
+                
+                <!-- START pricing sync up status -->
+                <aura:if isTrue="{!v.showPricingSyncedData}">
+                    
+                    <div class="slds-form-element slds-form-element_readonly">
+                        
+                        <div class="slds-form-element__control">
+                            <div class="slds-form-element__static">
+                                
+                                <div class="slds-form-element__label">
+                                    <a href="{! v.gppBaseUrl + '/pricing/fees?customerId=' + v.gppClientId}" target="_blank">
+                                        Pricing data in GPP 
+                                    </a>
+                                </div>
+                                
+                                <aura:if isTrue="{!v.showPricingSyncUpWarningMessage}">
+                                    
+                                    <div class="slds-form-element__control">
+                                        <div class="slds-form-element__static">
+                                            
+                                            <lightning:icon
+                                                            iconName="utility:warning"
+                                                            size="small"
+                                                            title="Warning"
+                                                            variant="warning"
+                                                            />
+                                            <span class="slds-text-body_regular slds-text-color_error slds-m-left_xx-small">
+                                                {!v.gppPricingSyncedDate} - {!v.gppPricingSyncUpErrorMessage}
+                                            </span>
+                                            
+                                        </div>
+                                    </div>
+                                    <aura:set attribute="else">
+                                        
+                                        <div class="slds-form-element__control">
+                                            <div class="slds-form-element__static">
+                                                <lightning:icon
+                                                                iconName="utility:success"
+                                                                size="small"
+                                                                variant="success"
+                                                                title="{!v.gppPricingSyncedDate}"
+                                                                />
+                                                <span class="slds-text-body_regular slds-m-left_xx-small">
+                                                    {!v.gppPricingSyncedDate}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        
+                                    </aura:set> 
+                                    
+                                </aura:if>
+                                
+                            </div>
+                        </div>
+                    </div>
+                </aura:if> <!-- END pricing sync up status -->
+                
+                <!-- START documents sync up status -->
+                <aura:if isTrue="{!v.showDocumentsSyncedData}">
+                    <div class="slds-form-element slds-form-element_readonly">
+                        <div class="slds-form-element__control">
+                            <div class="slds-form-element__static">
+                                <aura:if isTrue="{!v.showDocumentsSyncUpWarningMessage}">
+                                    
+                                    <div class="slds-form-element__label">
+                                        Documents sync up problem
+                                    </div>
+                                    
+                                    <div class="slds-form-element__control">
+                                        <div class="slds-form-element__static">
+                                            
+                                            <lightning:icon
+                                                            iconName="utility:warning"
+                                                            size="small"
+                                                            title="Warning"
+                                                            variant="warning"
+                                                            />
+                                            <span class="slds-text-body_regular slds-m-left_xx-small">
+                                                {!v.gppDocumentsSyncedDate}
+                                            </span>
+                                            - 
+                                            <span class="slds-text-body_regular slds-m-left_xxx-small">
+                                                {!v.gppDocumentsSyncUpErrorMessage}
+                                            </span>
+                                            
+                                        </div>
+                                    </div>
+                                    <aura:set attribute="else">
+                                        
+                                        <div class="slds-form-element__label">
+                                            Documents synced
+                                        </div>
+                                        
+                                        <div class="slds-form-element__control">
+                                            <div class="slds-form-element__static">
+                                                <lightning:icon
+                                                                iconName="utility:success"
+                                                                size="small"
+                                                                variant="success"
+                                                                title="{!v.gppDocumentsSyncedDate}"
+                                                                />
+                                                <span class="slds-text-body_regular slds-m-left_small">
+                                                    {!v.gppDocumentsSyncedDate}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </aura:set>
+                                </aura:if>
+                            </div>
+                        </div>
+                    </div>
+                </aura:if> <!-- END documents sync up status -->
+                
+                <!-- START interim migration / renegotiation sync up status -->
+                <aura:if isTrue="{!v.showMigRenegotiationCompDate}">
+                    <div class="slds-form-element slds-form-element_readonly">
+                        <div class="slds-form-element__control">
+                            <div class="slds-form-element__static">
+                                <div class="slds-form-element__label">
+                                    Migration / Renegotiation completed date
+                                </div>
+                                
+                                <div class="slds-form-element__control">
+                                    <div class="slds-form-element__static">
+                                        <lightning:icon
+                                                        iconName="utility:success"
+                                                        size="small"
+                                                        variant="success"
+                                                        title="{!v.gppMigRenegotiationCompDate}"
+                                                        />
+                                        <span class="slds-text-body_regular slds-m-left_xx-small">
+                                            {!v.gppMigRenegotiationCompDate}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </aura:if>
+                <!-- END interim migration / renegotiation sync up status -->
+                
+                <!-- Data preview modal -->
+                <aura:if isTrue="{!v.showDataPreviewModal}">
+                    <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_large" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-2">
+                        <div class="slds-modal__container">
+                            <header class="slds-modal__header">
+                                <h2 id="modal-heading-01" class="slds-modal__title slds-hyphenate">
+                                    GPP sync up preview
+                                </h2>
+                            </header>
+                            <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-2">
+                                <!-- Do not display this in prod yet -->
+                                <!-- <c:GPDataPreview recordId="{! v.recordId}" /> -->
+                            </div>
+                            <footer class="slds-modal__footer">
+                                <lightning:button
+                                                  aura:id="closeDataPreviewModalButton"
+                                                  label="Close"
+                                                  title="Close"
+                                                  onclick="{!c.closeDataPreviewModal}"
+                                                  />
+                            </footer>
+                        </div>
+                    </section>
+                    <div class="slds-backdrop slds-backdrop_open"></div>                    
+                </aura:if>
+            </div>
+        </article>
+    </aura:if>
+</aura:component>

@@ -1,0 +1,46 @@
+<template>
+    <div class="slds-combobox_container" style="width: 250px;">
+        <div class="searchable-input-wrapper slds-combobox slds-truncate slds-dropdown-trigger slds-dropdown-trigger_click slds-is-open" onmouseleave ={handleHideOptionList}>
+            <!-- <lightning-input 
+                type="text" 
+                value={searchKey}
+                onclick={handleGetCountry}
+                onchange={handleSearch} 
+                placeholder={inputPlaceHolder}
+                label={inputLabel}
+                title={searchKey}>
+            </lightning-input> -->
+            <div class="custom-input-wrapper">
+                <label class="slds-form-element__label">{inputLabel}</label>
+                <div class="slds-form-element__control">
+                    <input type="search" 
+                        class="slds-input custom-slds-input"
+                        value={searchKey}
+                        onclick={handleGetCountry}
+                        onkeyup={handleSearch} 
+                        placeholder={inputPlaceHolder}
+                        title={searchKey} />
+                </div>
+            </div>
+            <lightning-icon icon-name="utility:down" style="position: absolute;bottom: 12%;right: 2%;cursor: pointer;" size="x-small" 
+                class="slds-p-left_x-small" onclick={handleGetCountry}></lightning-icon>
+            <!-- show/hide piclist options -->
+            <template if:true={showOptions}>
+                <div class="slds-dropdown slds-dropdown_length-5 slds-dropdown_fluid">
+                    <ul class="slds-listbox slds-listbox_vertical" role="presentation">
+                        <template for:each={countriesWithDisplayValue} for:item="dataRecord">
+                            <li key={dataRecord.Id} role="presentation" class="slds-listbox__item" title={dataRecord.displayValue}>
+                                <div class="slds-listbox__option slds-listbox__option_plain slds-media slds-media_small slds-media_center"
+                                    data-id={dataRecord.Id} data-name={dataRecord.displayValue} onclick={handleSelect}>
+                                    <span class="slds-media__body">
+                                        <span class="slds-truncate">{dataRecord.displayValue}</span>
+                                    </span>
+                                </div>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+            </template>
+        </div>
+    </div>
+</template>

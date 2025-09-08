@@ -1,0 +1,299 @@
+<apex:component controller="ApprovalRequestForCPQQuoteController" access="global" >
+    <apex:attribute name="quoteIdValue" type="String" description="This is the Id of the quote" assignTo="{!recId}" access="global" required="required" ></apex:attribute>
+    <apex:attribute name="userIdValue" type="String" description="This is the Id of the recipent user"  assignTo="{!userRecordId}" access="global" required="required" ></apex:attribute>
+    <apex:outPutPanel layout="block" rendered="{!If(isCostToServeTextVisible,true, false)}">
+        <apex:outputText style="font-weight:800" value="This quote contains a professional with a monthly recurring revenue less than $1,500 USD" />
+        <br/><br/>
+    </apex:outPutPanel>
+    <apex:outPutPanel layout="block" rendered="{!if(quote.Master_Aproval_Level_Required__c == 'C LEVEL',true,false)}">
+        <apex:outputText style="font-weight:800" value="Customer:" /> {!Quote.SBQQ__Account__r.Name} - {!Quote.SBQQ__Account__c} 
+        <Br/>
+        <apex:outputText style="font-weight:800" value="Opportunity:" /> {!quote.SBQQ__Opportunity2__r.Name} - {!quote.SBQQ__Opportunity2__c}
+        <Br/>
+        <apex:outputText style="font-weight:800" value="Number of Professionals:" /> {!numberOfCountries}
+        <Br/>
+        <apex:outputText style="font-weight:800" value="Countries:" /> {!CountriesNames}
+        <Br/>
+        <apex:outputText style="font-weight:800" value="New/Existing Business:" /> {!quote.Opportunity_Type__c}
+        <Br/>    
+        <apex:outputText style="font-weight:800" value="Pricing Model:" /> {!quote.Pricing_Model__c}
+        <Br/>    
+        <apex:outputText style="font-weight:800" value="Pricing Model Subtype:" /> {!quote.Pricing_Model_Subtype__c}
+        <Br/>
+        <apex:outputText style="font-weight:800" value="Discount Justification: " /> {!quote.Discount_Justification__c}
+        <Br/>
+        <apex:outputText style="font-weight:800" value="Primary Campaign: " />
+        <Br/>
+        <apex:repeat value="{!primaryCampaignMemeber}" var="primaryCampaign">
+        &#x2022;&nbsp; <apex:outputText value="{!primaryCampaign}"/><br/>
+        </apex:repeat>
+        <Br/>
+        <apex:outputText style="font-weight:800" value="Additional Campaign: " />
+        <Br/>
+        <apex:repeat value="{!additionalCampaignMemebers}" var="additionalCampaign">
+        &#x2022;&nbsp; <apex:outputText value="{!additionalCampaign}"/><br/>
+        </apex:repeat>
+        <Br/>
+        <Br/>
+        <apex:outputText style="font-weight:800" value="Previous Approver/Submitter Name: " /> <apex:outputText value="{!approverName}"/> 
+        <br/>
+        <apex:outputText style="font-weight:800" value="Previous Approver/Submitter Comment: " /> <apex:outputText value="{!comments}"/> 
+        <br/>
+        <br/>
+        <apex:outputText style="font-weight:800" value="Click here to access the Quote : " /> <apex:outputLink value="{!saleforceBaseUrl}/lightning/r/SBQQ__Quote__c/{!recId}/view" id="theLink">CPQ Quote Link</apex:outputLink>
+        <br/>
+            <apex:dataTable value="{!QuoteLineItems}" var="quoteLines">
+                <apex:column >
+                    {!quoteLines} 
+                </apex:column>
+            </apex:dataTable>
+            <br/>
+            <apex:dataTable value="{!QuoteContratorValues}" var="quoteLines">
+                <apex:column >
+                    {!quoteLines} 
+                </apex:column>
+            </apex:dataTable>
+            <apex:outPutPanel layout="block" rendered="{!If(showMeridianTierBlock,true, false)}">
+                <Br/>
+                <apex:repeat value="{!discountTiersList}" var="discountTiers">
+                    {!discountTiers} <br/>
+                </apex:repeat>
+            </apex:outPutPanel>
+        <apex:outPutPanel layout="block" rendered="{!If(OR((quote.RSM_Approver__c == userRecordId),(quote.Manager_Approver__c == userRecordId),(quote.VP_Approver__c == userRecordId)) ,false,true)}">
+            <Br/>
+            <!-- EIA-3348 Start  -->
+            <apex:outPutPanel layout="block" rendered="{!if(isCPQ2,true,false)}">
+                <apex:outputText value="Recurring Financials (USD, %): " /><br/>
+                <apex:dataTable value="{!eORRecurringRevenueWrapperList}" var="item" width="100%">
+                    <div style="text-align:center;width:100%" rendered="{!If(item.totalEORRecurringRevenue > 0,true, false)}">
+                        <apex:column width="40%" style="text-align:left;">
+                            <apex:facet name="header">Line Item</apex:facet> <!--EIA-4122-->
+                            <apex:outputText value="{!item.productName}" rendered="{!If(and(item.totalEORRecurringRevenue != null,item.totalEORRecurringRevenue > 0),true,false)}"/>
+                        </apex:column>
+                        <apex:column width="30%" style="text-align:center;">
+                            <apex:facet name="header">Total</apex:facet> <!--EIA-4122-->
+                            <apex:outputText value="{0, number, ###,###.##}" rendered="{!If(and(item.totalEORRecurringRevenue != null,item.totalEORRecurringRevenue > 0),true,false)}"> <!--EIA-4122-->
+                                <apex:param value="{!item.totalEORRecurringRevenue}"/>
+                            </apex:outputText>
+                        </apex:column>
+                        <apex:column width="30%" style="text-align:center;">
+                            <apex:facet name="header">Total per EOR Professional</apex:facet> <!--EIA-4122-->
+                            <apex:outputText value="{0, number, ###,###.##}" rendered="{!If(and(item.totalEORRecurringRevenue != null,item.totalEORRecurringRevenue > 0),true,false)}"> <!--EIA-4122-->
+                                <apex:param value="{!item.totalEORRecurringRevenuePerProfessional}"/>
+                            </apex:outputText>
+                        </apex:column>
+                    </div>
+                </apex:dataTable>
+                <div style="text-align:center;" rendered="{!If(and(recurringFeeTotal != null,recurringFeeTotal > 0),true,false)}">
+                    <table width="100%" style="-webkit-border-horizontal-spacing: 0px;-webkit-border-vertical-spacing: 0px;">
+                        <tbody>
+                            <tr width="100%"> 
+                                <td width="40%" style="text-align:left;">
+                                    <apex:outputText value="Total Recurring Fees USD:" />
+                                </td>
+                                <td width="30%" style="text-align:center;">
+                                    <apex:outputText value="{0, number, ###,###.##}" > <!--EIA-4122-->
+                                        <apex:param value="{!recurringFeeTotal}"/>
+                                    </apex:outputText>
+                                </td>
+                                <td width="30%" style="text-align:center;">
+                                    <apex:outputText value="{0, number, ###,###.##}" > <!--EIA-4122-->
+                                        <apex:param value="{!recurringFeeTotalPerProfessionl}"/>
+                                    </apex:outputText>
+                                </td>
+                            </tr>
+                            <!--EIA-4122-->
+                            <tr width="100%"> 
+                                <td width="40%" style="text-align:left;">
+                                    <apex:outputText value="Total LSP/LPP Country Costs USD:" />
+                                </td>
+                                <td width="30%" style="text-align:center;">
+                                    <apex:outputText value="{0, number, ###,###.##}" >
+                                        <apex:param value="{!totalLSP_LPPCountryCosts}"/>
+                                    </apex:outputText>
+                                </td>
+                                <td width="30%" style="text-align:center;">
+                                    <apex:outputText value="{0, number, ###,###.##}" >
+                                        <apex:param value="{!totalLSP_LPPCountryCostsPerProfessional}"/>
+                                    </apex:outputText>
+                                </td>
+                            </tr>
+                            <tr width="100%"> 
+                                <td width="40%" style="text-align:left;">
+                                    <apex:outputText value="Total Other CTS Costs USD:" />
+                                </td>
+                                <td width="30%" style="text-align:center;">
+                                    <apex:outputText value="{0, number, ###,###.##}" >
+                                        <apex:param value="{!totalOtherCTSCosts}"/>
+                                    </apex:outputText>
+                                </td>
+                                <td width="30%" style="text-align:center;">
+                                    <apex:outputText value="{0, number, ###,###.##}" >
+                                        <apex:param value="{!totalOtherCTSCostsPerProfessional}"/>
+                                    </apex:outputText>
+                                </td>
+                            </tr>
+                            <tr width="100%"> 
+                                <td width="40%" style="text-align:left;">
+                                    <apex:outputText value="Total CTS Costs USD:" />
+                                </td>
+                                <td width="30%" style="text-align:center;">
+                                    <apex:outputText value="{0, number, ###,###.##}" >
+                                        <apex:param value="{!totalCTSCosts}"/>
+                                    </apex:outputText>
+                                </td>
+                                <td width="30%" style="text-align:center;">
+                                    <apex:outputText value="{0, number, ###,###.##}" >
+                                        <apex:param value="{!totalCTSCostsPerProfessional}"/>
+                                    </apex:outputText>
+                                </td>
+                            </tr>
+                            <tr width="100%"> 
+                                <td width="40%" style="text-align:left;">
+                                    <apex:outputText value="Total Gross Profit USD:" />
+                                </td>
+                                <td width="30%" style="text-align:center;">
+                                    <apex:outputText value="{0, number, ###,###.##}" >
+                                        <apex:param value="{!totalGrossProfit}"/>
+                                    </apex:outputText>
+                                </td>
+                                <td width="30%" style="text-align:center;">
+                                    <apex:outputText value="{0, number, ###,###.##}" >
+                                        <apex:param value="{!totalGrossProfitPerProfessional}"/>
+                                    </apex:outputText>
+                                </td>
+                            </tr>
+                            <tr width="100%"> 
+                                <td width="40%" style="text-align:left;">
+                                    <apex:outputText value="Total Gross Margin %:" />
+                                </td>
+                                <td width="30%" style="text-align:center;">
+                                    <apex:outputText value="{0, number, ###,###.##%}" >
+                                        <apex:param value="{!totalGrossMargin}"/>
+                                    </apex:outputText>
+                                </td>
+                                <td width="30%" style="text-align:center;">
+                                    <apex:outputText value="{0, number, ###,###.##%}" >
+                                        <apex:param value="{!totalGrossMargin}"/>
+                                    </apex:outputText>
+                                </td>
+                            </tr>
+                            <!--EIA-4122-->
+                        </tbody>
+                    </table>
+                </div>
+                <br/>
+                <br/>
+                <apex:outputText style="font-weight:800" value="EOR Professional: " /> <br/>
+                <apex:dataTable value="{!quoteLine}" var="item">
+                    <div  rendered="{!If(and(item.GP_Professional_Total_Revenue__c != null,item.SBQQ__ProductName__c == 'Professional'),true, false)}">
+                        <apex:column width="50%" style="text-align:center;">
+                            <apex:facet name="header">Product</apex:facet>
+                            <apex:outputText value="{!item.SBQQ__ProductName__c}" rendered="{!If(and(item.GP_Professional_Total_Revenue__c != null,item.SBQQ__ProductName__c == 'Professional'),true, false)}"/>
+                        </apex:column>
+                        <apex:column width="50%" style="text-align:center;">
+                            <apex:facet name="header">Professional Total Revenue</apex:facet>
+                            <apex:outputText value="{0, number, ###,###.##}" rendered="{!If(and(item.GP_Professional_Total_Revenue__c != null,item.SBQQ__ProductName__c == 'Professional'),true, false)}"> <!--EIA-4122-->
+                                <apex:param value="{!item.GP_Professional_Total_Revenue__c}"/>
+                            </apex:outputText>
+                        </apex:column>
+                    </div>
+                </apex:dataTable>
+            </apex:outPutPanel>
+            <apex:outPutPanel layout="block" rendered="{!if(isCPQ2 == false,true,false)}">
+                <apex:outputText style="font-weight:800" value="Total: " />  <br/>
+                <apex:outputText value="{0, number, ###,###.##}" > <!--EIA-4122-->
+                    <apex:outputLabel value="Recurring Fees USD: " />
+                        <apex:param value="{!recurringFeeTotal}"/>
+                </apex:outputText>
+            </apex:outPutPanel>
+            <!-- EIA-3348 End  -->
+            <br/><br/>
+            <apex:outputText style="font-weight:800" value="Per EOR Professional: " /> 
+            <apex:repeat value="{!professionalBundleInfoList}" var="professionalBundleInfo">
+                <br/>
+                {!professionalBundleInfo}<br/> 
+                {!recurringFeeInfoMap[professionalBundleInfo]}<br/>
+            </apex:repeat>
+            <Br/><Br/>
+            <apex:outPutPanel layout="block">
+                <apex:outputText value="{0, number, ###,###.##}"> <!--EIA-4122-->
+                    <apex:outputLabel value="Quote's Total Monthly Cost: " />
+                    <apex:param value="{!quotesTotalMonthlyCost}"/>
+                </apex:outputText>
+                <Br/>
+                <apex:outputText value="{0, number, ###,###.##}"> <!--EIA-4122-->
+                    <apex:outputLabel value="Average Monthly Cost per Professional: " />
+                    <apex:param value="{!averageQuotesTotalMonthlyCostPerProfessional}"/>
+                </apex:outputText>
+                <Br/>
+                <apex:outputText value="{0, number, ###,###.##}"> <!--EIA-4122-->
+                    <apex:outputLabel value="Quote's Total Monthly Profit: " />
+                    <apex:param value="{!quotesTotalMonthlyMargin}"/>
+                </apex:outputText>
+                <Br/>
+                <apex:outputText value="{0, number, ###,###.##}"> <!--EIA-4122-->
+                    <apex:outputLabel value="Average Monthly Profit per Professional: " />
+                    <apex:param value="{!averageQuotesTotalMonthlyMarginPerProfessional}"/>
+                </apex:outputText>
+                <Br/><Br/>
+            </apex:outPutPanel>
+        </apex:outPutPanel>
+    </apex:outPutPanel>
+    <apex:outPutPanel layout="block" rendered="{!if(quote.Master_Aproval_Level_Required__c == 'C LEVEL',false,true)}">
+        <apex:outputText style="font-weight:800" value="Customer:" /> {!Quote.SBQQ__Account__r.Name} - {!Quote.SBQQ__Account__c} 
+        <Br/>
+        <apex:outputText style="font-weight:800" value="Opportunity:" /> {!quote.SBQQ__Opportunity2__r.Name} - {!quote.SBQQ__Opportunity2__c}
+        <Br/>
+        <apex:outputText style="font-weight:800" value="Number of Professionals:" /> {!numberOfCountries}
+        <Br/>
+        <apex:outputText style="font-weight:800" value="Countries:" /> {!CountriesNames}
+        <Br/>
+        <apex:outputText style="font-weight:800" value="New/Existing Business:" /> {!quote.Opportunity_Type__c}
+        <Br/>    
+        <apex:outputText style="font-weight:800" value="Pricing Model:" /> {!quote.Pricing_Model__c}
+        <Br/>    
+        <apex:outputText style="font-weight:800" value="Pricing Model Subtype:" /> {!quote.Pricing_Model_Subtype__c}
+        <Br/>
+        <apex:outputText style="font-weight:800" value="Discount Justification: " /> {!quote.Discount_Justification__c}
+        <Br/>
+        <apex:outputText style="font-weight:800" value="Primary Campaign: " />
+        <Br/>
+        <apex:repeat value="{!primaryCampaignMemeber}" var="primaryCampaign">
+        &#x2022;&nbsp; <apex:outputText value="{!primaryCampaign}"/><br/>
+        </apex:repeat>
+        <Br/>
+        <apex:outputText style="font-weight:800" value="Additional Campaign: " />
+        <Br/>
+        <apex:repeat value="{!additionalCampaignMemebers}" var="additionalCampaign">
+        &#x2022;&nbsp; <apex:outputText value="{!additionalCampaign}"/><br/>
+        </apex:repeat>
+        <Br/>
+        <Br/>
+        <apex:outputText style="font-weight:800" value="Previous Approver/Submitter Name: " /> <apex:outputText value="{!approverName}"/> 
+        <br/>
+        <apex:outputText style="font-weight:800" value="Previous Approver/Submitter Comment: " /> <apex:outputText value="{!comments}"/> 
+        <br/>
+        <br/>
+        <apex:outputText style="font-weight:800" value="Click here to access the Quote : " /> <apex:outputLink value="{!saleforceBaseUrl}/lightning/r/SBQQ__Quote__c/{!recId}/view" id="theLink2">CPQ Quote Link</apex:outputLink>
+        <br/>
+        <br/>
+            <apex:dataTable value="{!QuoteLineItems}" var="quoteLines">
+                <apex:column >
+                    {!quoteLines} 
+                </apex:column>
+            </apex:dataTable>
+            <br/>
+            <apex:dataTable value="{!QuoteContratorValues}" var="quoteLines">
+                <apex:column >
+                    {!quoteLines} 
+                </apex:column>
+            </apex:dataTable>
+            <apex:outPutPanel layout="block" rendered="{!If(showMeridianTierBlock,true, false)}">
+                <Br/>
+                <apex:repeat value="{!discountTiersList}" var="discountTiers">
+                    {!discountTiers} <br/>
+                </apex:repeat>
+            </apex:outPutPanel>
+    </apex:outPutPanel>
+</apex:component>

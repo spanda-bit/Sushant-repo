@@ -1,0 +1,580 @@
+<template>
+    <div class="c-container">
+    <lightning-card lwc:if={showMainPanel} onload={handleOnLoad}>
+         
+        <lightning-spinner alternative-text="Loading" size="medium" if:true={isLoading} class="slds-is-fixed" ></lightning-spinner>
+        <lightning-progress-indicator current-step={currentStage} type="path" variant="base" onclick={handleStageClick} class="slds-p-around_xxx-large">
+            <template for:each={stages} for:item="step">
+                <!-- <lightning-progress-step label={step.label} value={step.value} key={step.label}></lightning-progress-step> -->
+                <lightning-progress-step label={step.Stage_Name__c} value={step.Stage_Name__c} key={step.Stage_Name__c}></lightning-progress-step>
+            </template>
+        </lightning-progress-indicator>
+        <lightning-layout-item if:true={showMarasCompleteButton}  size="4" flexibility="auto, no-grow" class="slds-m-right_small slds-float_righ" padding="horizontal-small" alignment-bump="right">
+            <lightning-button   class="slds-float_right slds-m-top_xxx-small slds-m-right_small slds-m-left_small" variant="brand" label={label.MarkStageComplete}  title={label.MarkStageComplete} onclick={handleMarkasCompleteClick}></lightning-button> 
+        </lightning-layout-item>
+        <lightning-layout-item if:true={showReassignButton}  size="8" flexibility="auto, no-grow" class="slds-m-right_small slds-float_righ" padding="horizontal-small" alignment-bump="right">
+            <!-- <lightning-button   class="slds-float_right slds-m-top_xxx-small slds-m-right_xx-small" variant="brand" label={label.Re_Assign_to_SE}   title={label.Re_Assign_to_SE}  onclick={handleReassignClick}></lightning-button>  -->
+            <lightning-button   class="slds-float_right slds-m-top_xxx-small slds-m-right_xx-small" variant="brand" label={label.Re_Assign_to_SE}   title={label.Re_Assign_to_SE}  onclick={showProptWindow}></lightning-button> 
+
+        </lightning-layout-item>
+
+         <!-- SE Reengagement button to be visible-->
+
+         <lightning-layout-item if:true={showSEReengagementnButton}  size="8" flexibility="auto, no-grow" class="slds-m-right_small slds-float_righ" padding="horizontal-small" alignment-bump="right">
+            <!-- <lightning-button   class="slds-float_right slds-m-top_xxx-small slds-m-right_xx-small" variant="brand" label={label.Re_Assign_to_SE}   title={label.Re_Assign_to_SE}  onclick={handleReassignClick}></lightning-button>  -->
+            <lightning-button   class="slds-float_right slds-m-top_xxx-small slds-m-right_xx-small" variant="brand" label={label.MoveSeReengagement}   title={label.MoveSeReengagement}  onclick={showSeReengagePopUp2}></lightning-button> 
+
+        </lightning-layout-item>
+
+          <!-- Failed button to be visible-->
+
+          <lightning-layout-item if:true={showFailedButton}  size="8" flexibility="auto, no-grow" class="slds-m-right_small slds-float_righ" padding="horizontal-small" alignment-bump="right">
+            <!-- <lightning-button   class="slds-float_right slds-m-top_xxx-small slds-m-right_xx-small" variant="brand" label={label.Re_Assign_to_SE}   title={label.Re_Assign_to_SE}  onclick={handleReassignClick}></lightning-button>  -->
+            <lightning-button   class="slds-float_right slds-m-top_xxx-small slds-m-right_xx-small" variant="brand" label={label.MoveToFailedStage}   title={label.MoveToFailedStage}  disabled={disabledFailedButton}  onclick={showNotePopUpForFailed}></lightning-button> 
+
+        </lightning-layout-item>
+        
+        <template lwc:if={showReviewMsg}>
+        <div class="custom-box slds-p-around_xx-small">
+        <lightning-layout-item  flexibility="auto , no-grow" >                            
+            <lightning-icon icon-name="action:preview"  size="xx-small" alternative-text="Preview" title="Preview"></lightning-icon>  
+            </lightning-layout-item>
+            <lightning-layout-item flexibility="auto , no-grow" >  
+                <lightning-formatted-text class="slds-text-color_success slds-text-align_left slds-text-heading_small" value={label.SE_Adoption_under_CSM_review} ></lightning-formatted-text>
+            </lightning-layout-item>
+        </div>
+        </template>
+        
+    <template if:true={showStepsEditPanel}>
+    <lightning-record-edit-form object-api-name={myObjectApiName} record-id={cnaRecordId}  onload={handleOnLoad} onsubmit={handleSubmit} onsuccess={handleSuccess} onerror={handleError} onchange={handleOnChange}>
+        <lightning-messages if:true={showErrorMessages} ></lightning-messages> 
+        <!-- <div class="slds-m-around_xxx-small">Current Stage: {currentStage}</div> -->
+        <div class="slds-m-bottom_large"><span></span></div>
+        <div class="slds-box slds-box_xx-small slds-p-around_small slds-m-top_x-medium slds-m-bottom_medium slds-m-horizontal_none slds-grid--vertical-stretch">
+            <!-- <div class="slds-m-around_xxx-small slds-text-align_center slds-text-heading_small" if:false={showSEReadOnlyPanel}>{label.SECSMNotifyMsg}</div> -->
+                    <lightning-layout multiple-rows>
+                                
+                                <lightning-layout-item padding="around-small" flexibility="auto , no-grow">
+                                    <lightning-output-field  field-name={OwnerId}> </lightning-output-field>
+                                </lightning-layout-item>
+                                 <lightning-layout-item padding="around-small" flexibility="auto , no-grow">
+                                        <lightning-output-field  field-name={SEOwner}> </lightning-output-field>
+                                </lightning-layout-item>
+                                <lightning-layout-item padding="around-small" flexibility="auto , no-grow">
+                                    <lightning-output-field  field-name={CSMOwner}> </lightning-output-field>
+                                </lightning-layout-item>
+                                <!-- <lightning-layout-item padding="around-small" flexibility="auto , no-grow">
+                                    <lightning-input-field   field-name={sendToCSMReview} class="slds-hidden"></lightning-input-field>
+                                </lightning-layout-item>
+                                <lightning-layout-item padding="around-small" flexibility="auto , no-grow">
+                                    <lightning-input-field   field-name={cnaStage} class="slds-hidden"></lightning-input-field>
+                                </lightning-layout-item> -->
+                                
+                    </lightning-layout> 
+                 <!-- Main layout start-->
+            <lightning-layout multiple-rows>
+                <template lwc:if={isCSMStage}>
+                    <div class="slds-p-around_medium">
+                        <lightning-layout-item size="3" padding="around-small">
+                            <h4>{label.CustomerlinkedwithGPP} <u lwc:if={customerGPPId}><lightning-formatted-url value={customerLinkedGPP1}  tooltip="Customer linked with GPP" label={customerGPPId} target="_blank"></lightning-formatted-url>
+                            </u></h4>
+                        </lightning-layout-item>
+                    </div>
+                </template>
+                    <template lwc:if={stageFieldsList} for:each={stageFieldsList} for:item="eachField">
+                       
+                        <template lwc:if={showSEReadOnlyPanel}>
+                            <lightning-layout-item  flexibility="auto , no-grow"   padding="around-small" key={eachField}>
+                                <lightning-output-field key={eachField.Field_API_Name__c}   data-name={eachField.Field_API_Name__c} field-name={eachField.Field_API_Name__c}> </lightning-output-field>
+                            </lightning-layout-item>
+                        </template>
+                        <template lwc:else>
+                            
+                            <lightning-layout-item flexibility="auto , no-grow"  padding="around-small" key={eachField}>
+                                <lightning-input-field required={eachField.IsMandatory__c} read-only={eachField.Is_Read_Only__c}  data-name={eachField.Field_API_Name__c} key={eachField.Field_API_Name__c} field-name={eachField.Field_API_Name__c}> </lightning-input-field>
+                            </lightning-layout-item>
+                             
+                        </template>
+                    </template>
+                    <template lwc:if={isSEStage}>
+                            <template lwc:if={isSeReEngagementStage}>
+                                <template if:false={showSEReadOnlyPanel}> 
+                                    <div class="slds-p-around_medium">
+                                        <lightning-layout>
+                                            <lightning-layout-item class="slds-m-right-small">
+                                                <lightning-button-icon size="x-small" icon-name="utility:dash"  alternative-text="decrement" title="decrement" onclick={reengagementAttemptDecrement}  variant='brand'></lightning-button-icon>
+                                            </lightning-layout-item>
+                                            <lightning-layout-item  class="slds-p-around_xxx-small">
+                                                <lightning-input type="Number" class="reengagementAttemptCounter" value={reengagementAttemptCounter} label="Reengagement Attempt" disabled	placeholder="0" data-id="input1"></lightning-input>
+                                                <!-- <lightning-input-field field-name={seReengagementAttemptField} value={reengagementAttemptCounter}></lightning-input-field> -->
+                                            </lightning-layout-item>
+                                            <lightning-layout-item class="slds-p-left_xxx-small">
+                                                <lightning-button-icon  size="x-small" icon-name="utility:add"  alternative-text="increment" title="increment" onclick={reengagementAttemptIncrement} variant='brand'></lightning-button-icon>
+                                            </lightning-layout-item>
+                                        </lightning-layout>
+                                        </div>
+                                </template>
+                            </template>
+                    </template>
+                    <template lwc:if={isCSMStage}>
+                        <template lwc:if={isCSMDelayedStage}>
+                            <template if:false={showSEReadOnlyPanel}> 
+                                <div class="slds-p-around_medium">
+                                    
+                                    <lightning-layout>
+                                        <lightning-layout-item class="slds-m-right-small">
+                                            <lightning-button-icon size="x-small" icon-name="utility:dash"  alternative-text="decrement" title="decrement" onclick={csmDelayedAttemptDecrement}  variant='brand' ></lightning-button-icon>
+                                        </lightning-layout-item>
+                                        <lightning-layout-item class="slds-p-around_xxx-small">
+                                            <lightning-input type="Number" class="csmDelayedAttemptCounter" value={csmDelayedAttemptCounter} label="Follow up Count"  disabled  placeholder="0" data-id="input2"></lightning-input> 
+                                        </lightning-layout-item>
+                                        <lightning-layout-item  class="slds-p-left_xxx-small">
+                                            <lightning-button-icon  size="x-small" icon-name="utility:add"  alternative-text="increment" title="increment" onclick={csmDelayedAttemptIncrement} variant='brand'></lightning-button-icon>
+                                        </lightning-layout-item>
+
+                                    </lightning-layout>
+                                    </div>
+                            </template>
+                        </template>
+                </template>
+
+                 </lightning-layout>
+                  <!-- Main layout end-->
+                  <!-- induvidual layout start-->
+                 <lightning-layout multiple-rows>
+                    <template lwc:if={isCSMStage}>
+                        <template lwc:if={showSEReadOnlyPanel}>
+                            <template  if:true={isCSMAdoptionStage}>
+                                <lightning-layout-item padding="around-small" size="10">
+                                    <lightning-output-field  variant="standard"  data-name={seAssignmentNotes}  field-name={seAssignmentNotes}> </lightning-output-field>
+                                </lightning-layout-item>
+                                <lightning-layout-item padding="around-small" size="12">
+                                    <lightning-output-field  variant="standard" data-name={csmAdoptionNotes} field-name={csmAdoptionNotes}> </lightning-output-field>
+                                </lightning-layout-item>
+                            </template>
+                            <template  if:true={isCSMDelayedStage}>
+                                <lightning-layout-item padding="around-small" size="12">
+                                    <lightning-output-field  variant="standard"  data-name={csmDelayedAdoptionNotesbyCSMField} field-name={csmDelayedAdoptionNotesbyCSMField}> </lightning-output-field>
+                                </lightning-layout-item>
+                                <lightning-layout-item padding="around-small" size="12">
+                                    <lightning-output-field  variant="standard"  data-name={csmDelayedAdoptionNotes}  field-name={csmDelayedAdoptionNotes}> </lightning-output-field>
+                                </lightning-layout-item>
+                            </template>
+                        </template>
+                        <template lwc:else>
+                            <template  if:true={isCSMAdoptionStage}>
+                                <lightning-layout-item padding="around-small" size="10">
+                                    <lightning-output-field data-name={seAssignmentNotes}  field-name={seAssignmentNotes}> </lightning-output-field>
+                                </lightning-layout-item>
+                                <lightning-layout-item padding="around-small" size="12">
+                                    <lightning-input-field  data-name={csmAdoptionNotes} field-name={csmAdoptionNotes}> </lightning-input-field>
+                                </lightning-layout-item>
+                             </template>
+                             <template  if:true={isCSMDelayedStage}>
+                                <lightning-layout-item padding="around-small" size="12">
+                                    <lightning-output-field  variant="standard"   data-name={csmDelayedAdoptionNotesbyCSMField} field-name={csmDelayedAdoptionNotesbyCSMField}> </lightning-output-field>
+                                </lightning-layout-item>
+                                <lightning-layout-item padding="around-small" size="12">
+                                    <lightning-input-field  variant="standard" class="sfdcDelayed" data-name={csmDelayedAdoptionNotes}  field-name={csmDelayedAdoptionNotes}> </lightning-input-field>
+                                </lightning-layout-item>
+
+                            </template>
+                        </template>
+                    </template>
+                    <template lwc:if={isSEStage}>
+                        <template lwc:if={showSEReadOnlyPanel}>
+                            <template lwc:if={isSeReEngagementStage}>
+                                <lightning-layout-item padding="around-small" size="12">
+                                    <lightning-output-field  variant="standard" data-name={seReEngagementNotesbyCSMField}  field-name={seReEngagementNotesbyCSMField}> </lightning-output-field>
+                                </lightning-layout-item>
+                                <lightning-layout-item padding="around-small" size="12" >
+                                    <lightning-output-field  data-name={seReEngagementNotes} field-name={seReEngagementNotes}> </lightning-output-field>
+                                </lightning-layout-item>
+                            </template>
+                            <template lwc:else>
+                                <lightning-layout-item padding="around-small" size="12">
+                                    <lightning-output-field  variant="standard"  data-name={seAssignmentNotes}  field-name={seAssignmentNotes}> </lightning-output-field>
+                                </lightning-layout-item>
+                                <lightning-layout-item padding="around-small" size="12">
+                                    <lightning-output-field  variant="standard" data-name={seAdoptionNotes}  field-name={seAdoptionNotes}> </lightning-output-field>
+                                </lightning-layout-item>
+                            </template>
+                        </template>
+                        <template lwc:else>
+                            <template lwc:if={isSeReEngagementStage}>
+                                <lightning-layout-item padding="around-small" size="12">
+                                    <lightning-output-field  variant="standard" data-name={seReEngagementNotesbyCSMField}  field-name={seReEngagementNotesbyCSMField}> </lightning-output-field>
+                                </lightning-layout-item>
+                                <lightning-layout-item padding="around-small" size="12">
+                                     <lightning-input-field  variant="standard"  class="sfdcSENotes" data-name={seReEngagementNotes}  field-name={seReEngagementNotes}> </lightning-input-field>
+                                </lightning-layout-item>
+                             </template>
+                             <template lwc:else>
+                                <lightning-layout-item padding="around-small" size="12">
+                                    <lightning-output-field  variant="standard"  data-name={seAssignmentNotes} field-name={seAssignmentNotes}> </lightning-output-field>
+                                </lightning-layout-item>
+                                <lightning-layout-item padding="around-small" size="12" >
+                                    <lightning-input-field  data-name={seAdoptionNotes}  field-name={seAdoptionNotes}> </lightning-input-field>
+                                </lightning-layout-item>
+                             </template>
+                             
+                        </template>   
+                    </template>
+                    </lightning-layout>
+                      <!-- induvidual layout start-->
+
+                       <!-- Button pannel start-->
+                 <template if:true={showSEReadOnlyPanel}> 
+                    
+                    <lightning-button class=" slds-m-right_medium slds-m-bottom_medium  slds-float_right"     variant="brand" label={label.CAEdit} title="Edit" type="edit"  name="edit" onclick={handleEditClick}></lightning-button>
+                    <lightning-button class="slds-m-right_small slds-m-bottom_medium slds-float_right"  variant="Neutral" label={label.CACancel} title="Cancel" type="cancel"  name="cancel" onclick={handleCancelClick}></lightning-button>
+                </template>
+                 <template if:true={showButton}> 
+                    <lightning-button  class="slds-m-right_medium slds-m-bottom_medium slds-float_right"  variant="brand" type="submit" label={label.CASubmit} disabled={disabledSubmitButton}  onclick={onClickOfSubmitButton}></lightning-button>
+                    <lightning-button class="slds-m-right_medium slds-m-bottom_medium slds-float_right"  variant="brand" label={label.CASave} title="submit" type="submit"  name="Save" onclick={onClickOfSaveButton}></lightning-button>
+                    <!-- <lightning-button class="slds-m-right_medium slds-m-bottom_medium slds-float_right"  variant="brand" label={label.CASave} title="submit" type="submit"  name="Save"></lightning-button> -->
+                    <lightning-button class="slds-m-left_medium slds-m-bottom_medium slds-float_left"  variant="Neutral" label={label.CACancel} title="Cancel" type="cancel"  name="cancel" onclick={handleCancelClick}></lightning-button>
+                </template>
+                  <!-- Button pannel end-->
+                </div>
+                <div>
+                <lightning-layout-item padding="around-small" flexibility="auto , no-grow">
+                                    <lightning-input-field   field-name={sendToCSMReview} class="slds-hidden"></lightning-input-field>
+                                </lightning-layout-item>
+                                <lightning-layout-item padding="around-small" flexibility="auto , no-grow">
+                                    <lightning-input-field   field-name={cnaStage} class="slds-hidden"></lightning-input-field>
+                                </lightning-layout-item> 
+                                <lightning-layout-item padding="around-small" flexibility="auto , no-grow">
+                                    <lightning-input-field   field-name={csmDelayedAttemptField} class="slds-hidden"></lightning-input-field>
+                                </lightning-layout-item> 
+                                <lightning-layout-item padding="around-small" flexibility="auto , no-grow">
+                                    <lightning-input-field   field-name={seReengagementAttemptField} class="slds-hidden"></lightning-input-field>
+                                </lightning-layout-item> 
+                                <lightning-layout-item padding="around-small" flexibility="auto , no-grow">
+                                    <lightning-input-field   field-name={isEdoptionComplete} class="slds-hidden"></lightning-input-field>
+                                </lightning-layout-item> 
+                                <lightning-layout-item padding="around-small" flexibility="auto , no-grow">
+                                    <lightning-input-field   field-name={isSeReengagementComplete} class="slds-hidden"></lightning-input-field>
+                                </lightning-layout-item> 
+                                <lightning-layout-item padding="around-small" flexibility="auto , no-grow">
+                                    <lightning-input-field   field-name={isCSMAdoptionCompleted} class="slds-hidden"></lightning-input-field>
+                                </lightning-layout-item> 
+
+                                
+                                </div>
+    </lightning-record-edit-form>
+    </template>
+     
+    <template if:true={showOutPutFields}>
+        
+        <Lightning-record-view-form object-api-name={myObjectApiName} record-id={cnaRecordId}>
+            <!-- <div>Current Stage: {currentStage}</div> -->
+            <div class="slds-m-bottom_large"><span></span></div>
+           
+            <div class="slds-box slds-box_xx-small slds-p-around_small slds-m-top_x-medium slds-m-bottom_medium slds-m-horizontal_none slds-grid--vertical-stretch">
+
+                <lightning-layout multiple-rows>
+                    
+                                    <lightning-layout-item padding="around-small" size="3" >
+                                        <lightning-output-field  field-name={OwnerId}> </lightning-output-field>
+                                    </lightning-layout-item>
+                                    <lightning-layout-item  padding="around-small" size="3" >
+                                        <lightning-output-field  field-name={SEOwner}> </lightning-output-field>
+                                    </lightning-layout-item>
+                                    <lightning-layout-item  padding="around-small" size="3" >
+                                        <lightning-output-field  field-name={CSMOwner}> </lightning-output-field>
+                                    </lightning-layout-item>
+                                    
+                </lightning-layout>
+                <lightning-layout multiple-rows>
+                        <template lwc:if={stageFieldsList} for:each={stageFieldsList} for:item="eachField">
+                            <lightning-layout-item flexibility="auto , no-grow"  padding="around-small" key={eachField}>
+                                <lightning-output-field   key={eachField.Field_API_Name__c} field-name={eachField.Field_API_Name__c}> </lightning-output-field>
+                            </lightning-layout-item>
+                        </template>
+
+                        <!-- induvidual layout start-->
+                        <lightning-layout multiple-rows>
+                                    <template  if:true={isCSMAdoptionStage}>
+                                        <lightning-layout-item padding="around-small" size="10">
+                                            <lightning-output-field  variant="standard"  data-name={seAssignmentNotes}  field-name={seAssignmentNotes}> </lightning-output-field>
+                                        </lightning-layout-item>
+                                        <lightning-layout-item padding="around-small" size="12">
+                                            <lightning-output-field  variant="standard" data-name={csmAdoptionNotes} field-name={csmAdoptionNotes}> </lightning-output-field>
+                                        </lightning-layout-item>
+                                    </template>
+                                    <template  if:true={isCSMDelayedStage}>
+                                        <lightning-layout-item padding="around-small" size="12">
+                                            <lightning-output-field  variant="standard"  data-name={csmDelayedAdoptionNotesbyCSMField} field-name={csmDelayedAdoptionNotesbyCSMField}> </lightning-output-field>
+                                        </lightning-layout-item>
+                                        <lightning-layout-item padding="around-small" size="12">
+                                            <lightning-output-field  variant="standard"  data-name={csmDelayedAdoptionNotes}  field-name={csmDelayedAdoptionNotes}> </lightning-output-field>
+                                        </lightning-layout-item>
+                                    </template>
+                                    <template lwc:if={isSeReEngagementStage}>
+                                        <lightning-layout-item padding="around-small" size="12">
+                                            <lightning-output-field  variant="standard" data-name={seReEngagementNotesbyCSMField}  field-name={seReEngagementNotesbyCSMField}> </lightning-output-field>
+                                        </lightning-layout-item>
+                                        <lightning-layout-item padding="around-small" size="12" >
+                                            <lightning-output-field  data-name={seReEngagementNotes} field-name={seReEngagementNotes}> </lightning-output-field>
+                                        </lightning-layout-item>
+                                    </template>
+                                    <template lwc:if={isSeAdoptionStage}>
+                                        <lightning-layout-item padding="around-small" size="12">
+                                            <lightning-output-field  variant="standard"  data-name={seAssignmentNotes}  field-name={seAssignmentNotes}> </lightning-output-field>
+                                        </lightning-layout-item>
+                                        <lightning-layout-item padding="around-small" size="12">
+                                            <lightning-output-field  variant="standard" data-name={seAdoptionNotes}  field-name={seAdoptionNotes}> </lightning-output-field>
+                                        </lightning-layout-item>
+                                    </template>
+                                </lightning-layout>
+                        <!--    -->
+                 <!---<lightning-layout multiple-rows>
+                    <template lwc:if={isCSMStage}>
+                        <template lwc:if={showSEReadOnlyPanel}>
+                            <lightning-layout-item padding="around-small" size="10">
+                                <lightning-output-field  variant="standard"  field-name={seAssignmentNotes}> </lightning-output-field>
+                            </lightning-layout-item>
+                            <lightning-layout-item padding="around-small" size="12">
+                                <lightning-output-field  variant="standard"  field-name={csmAdoptionNotes}> </lightning-output-field>
+                            </lightning-layout-item>
+                        </template>
+                        <template lwc:else>
+                            <lightning-layout-item padding="around-small" size="10">
+                                <lightning-output-field  field-name={seAssignmentNotes}> </lightning-output-field>
+                            </lightning-layout-item>
+                            <lightning-layout-item padding="around-small" size="12">
+                                <lightning-input-field  field-name={csmAdoptionNotes}> </lightning-input-field>
+                            </lightning-layout-item>
+                        </template>
+                    </template>
+                    <template lwc:if={isSEStage}>
+                        <template lwc:if={showSEReadOnlyPanel}>
+                            <lightning-layout-item padding="around-small" size="12">
+                                <lightning-output-field  variant="standard"  field-name={seAssignmentNotes}> </lightning-output-field>
+                            </lightning-layout-item>
+                            <lightning-layout-item padding="around-small" size="12">
+                                <lightning-output-field  variant="standard"  field-name={seAdoptionNotes}> </lightning-output-field>
+                            </lightning-layout-item>
+                        </template>
+                        <template lwc:else>
+                            <lightning-layout-item padding="around-small" size="12">
+                                <lightning-output-field  variant="standard"  field-name={seAssignmentNotes}> </lightning-output-field>
+                            </lightning-layout-item>
+                            <lightning-layout-item padding="around-small" size="12" >
+                                <lightning-input-field  field-name={seAdoptionNotes}> </lightning-input-field>
+                            </lightning-layout-item>
+                        </template>   
+                    </template>
+                    </lightning-layout>-->
+                      <!-- induvidual layout start-->
+
+                     </lightning-layout>
+                    </div>
+        </Lightning-record-view-form>
+        </template>
+            <template if:true={showConfirmPage}>
+                <!-- Modal/Popup Box LWC starts here -->
+                <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open">
+                    <div class="slds-modal__container">
+                        <!-- Modal/Popup Box LWC header here -->
+                        <header class="slds-modal__header">
+                            <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" title="Close" onclick={closeModal}>
+                                <lightning-icon icon-name="utility:close"
+                                    alternative-text="close"
+                                    variant="inverse"
+                                    size="small" ></lightning-icon>
+                                <span class="slds-assistive-text">Close</span>
+                            </button>
+                            <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">{label.ReassignmentNoteSection}</h2>
+                        </header>
+                        <!-- Modal/Popup Box LWC body starts here -->
+                        <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                            <template if:true={reAssignmentNoteValueValidity}>
+                                <div class="slds-text-color_destructive">{label.reAssignmentErrorMessage}</div>
+                            </template>
+                            <lightning-layout multiple-rows>   
+                                <lightning-layout-item size="12" padding="around-small">
+                                    <!-- <span><b>{label.ReassignmentNoteLabel}</b></span><br></br> -->
+                                    <lightning-input-rich-text    
+                                    label-visible
+                                    required 
+                                    disabled-categories="INSERT_CONTENT,FORMAT_TEXT,FORMAT_FONT,FORMAT_BODY,ALIGN_TEXT,REMOVE_FORMATTING" 
+                                    value={reAssignmentNoteValue}
+                                    label={label.ReassignmentNoteLabel}
+                                  >
+                                </lightning-input-rich-text> 
+                                <!-- <lightning-formatted-rich-text value={reAssignmentNoteValue} class="slds-hidden" ></lightning-formatted-rich-text> -->
+                                <!-- <lightning-textarea value={reAssignmentNoteValue}></lightning-textarea> -->
+
+                                    <!-- <lightning-input type="text" class="validatedSeReassign" required="true" label={label.ReassignmentNoteLabel} min-length="1" max-length="1000" ></lightning-input> -->
+                                     
+                                </lightning-layout-item>
+                            </lightning-layout>
+                        </div>
+                        <!-- Modal/Popup Box LWC footer starts here -->
+                        <footer class="slds-modal__footer">
+                            <lightning-button class="slds-m-left_xxx-large slds-float_center slds-m-around_medium"  variant="brand" label="Submit" name="accept" onclick={handleSeReassignClick}></lightning-button>
+                            <lightning-button class="slds-m-left_xxx-large slds-float_center slds-m-around_medium"  variant="brand" label="Close" name="close" onclick={handleCloseClick}></lightning-button>
+
+                        </footer>
+                    </div>
+                </section>
+                <div class="slds-backdrop slds-backdrop_open"></div>
+                </template>
+
+                <!-- SE Re engagement -->
+
+                <template if:true={showSeReengagePopUp}>
+                    <!-- Modal/Popup Box LWC starts here -->
+                    <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-2" class="slds-modal slds-fade-in-open">
+                        <div class="slds-modal__container">
+                            <!-- Modal/Popup Box LWC header here -->
+                            <header class="slds-modal__header">
+                                <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" title="Close" onclick={closeModal}>
+                                    <lightning-icon icon-name="utility:close"
+                                        alternative-text="close"
+                                        variant="inverse"
+                                        size="small" ></lightning-icon>
+                                    <span class="slds-assistive-text">Close</span>
+                                </button>
+                                <h2 id="modal-heading-02" class="slds-text-heading_medium slds-hyphenate">{label.SE_Re_Engagement_Details}</h2>
+                            </header>
+                            <!-- Modal/Popup Box LWC body starts here -->
+                            <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-2">
+                                <template if:true={seReengagementNoteValueValidity}>
+                                    <div class="slds-text-color_destructive">{label.seReengagementerrorMessage}</div>
+                                </template>
+                                <lightning-layout multiple-rows>   
+                                    <lightning-layout-item size="12" padding="around-small">
+                                        <!-- <span><b>{label.ReassignmentNoteLabel}</b></span><br></br> -->
+                                        <lightning-input-rich-text    
+                                        label-visible
+                                        required 
+                                        disabled-categories="INSERT_CONTENT,FORMAT_TEXT,FORMAT_FONT,FORMAT_BODY,ALIGN_TEXT,REMOVE_FORMATTING" 
+                                        value={seReengagementNoteValue}
+                                        label={label.SeReEngagementNoteLabel}
+                                      >
+                                    </lightning-input-rich-text> 
+                                    <!-- <lightning-formatted-rich-text value={seReengagementNoteValue} class="slds-hidden"></lightning-formatted-rich-text> -->
+    
+                                        <!-- <lightning-input type="text" class="validatedSeReassign" required="true" label={label.ReassignmentNoteLabel} min-length="1" max-length="1000" ></lightning-input> -->
+                                         
+                                    </lightning-layout-item>
+                                </lightning-layout>
+                            </div>
+                            <!-- Modal/Popup Box LWC footer starts here -->
+                            <footer class="slds-modal__footer">
+                                <lightning-button class="slds-m-left_xxx-large slds-float_center slds-m-around_medium"  variant="brand" label="Submit" name="accept" onclick={handleSeReengagementClick}></lightning-button>
+                                <lightning-button class="slds-m-left_xxx-large slds-float_center slds-m-around_medium"  variant="brand" label="Close" name="close" onclick={handleCloseClick}></lightning-button>
+    
+                            </footer>
+                        </div>
+                    </section>
+                    <div class="slds-backdrop slds-backdrop_open"></div>
+                    </template>
+
+
+                    <!-- CSM Delayed adoption pop up -->
+
+                <template if:true={showDelayedAdoptionPopUP}>
+                    <!-- Modal/Popup Box LWC starts here -->
+                    <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-3" class="slds-modal slds-fade-in-open">
+                        <div class="slds-modal__container">
+                            <!-- Modal/Popup Box LWC header here -->
+                            <header class="slds-modal__header">
+                                <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" title="Close" onclick={closeModal}>
+                                    <lightning-icon icon-name="utility:close"
+                                        alternative-text="close"
+                                        variant="inverse"
+                                        size="small" ></lightning-icon>
+                                    <span class="slds-assistive-text">Close</span>
+                                </button>
+                                <h2 id="modal-heading-03" class="slds-text-heading_medium slds-hyphenate">{label.CSM_Delayed_Adoption_Detail}</h2>
+                            </header>
+                            <!-- Modal/Popup Box LWC body starts here -->
+                            <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-3">
+                                <template if:true={csmDelayedAdoptionNoteValueValidity}>
+                                    <div class="slds-text-color_destructive">{label.DelayedAdoptionerrorMessage}</div>
+                                </template>
+                                <lightning-layout multiple-rows>   
+                                    <lightning-layout-item size="12" padding="around-small">
+                                        <!-- <span><b>{label.ReassignmentNoteLabel}</b></span><br></br> -->
+                                        <lightning-input-rich-text    
+                                        label-visible
+                                        required 
+                                        disabled-categories="INSERT_CONTENT,FORMAT_TEXT,FORMAT_FONT,FORMAT_BODY,ALIGN_TEXT,REMOVE_FORMATTING" 
+                                        value={csmDelayedAdoptionNoteValue}
+                                        label={label.csmDelayedAdoptionNoteLabel}
+                                      >
+                                    </lightning-input-rich-text> 
+                                    <!-- <lightning-formatted-rich-text value={csmDelayedAdoptionNoteValue} class="slds-hidden"></lightning-formatted-rich-text> -->
+                                        <!-- <lightning-input type="text" class="validated}SeReassign" required="true" label={label.ReassignmentNoteLabel} min-length="1" max-length="1000" ></lightning-input> -->
+                                         
+                                    </lightning-layout-item>
+                                </lightning-layout>
+                            </div>
+                            <!-- Modal/Popup Box LWC footer starts here -->
+                            <footer class="slds-modal__footer">
+                                <lightning-button class="slds-m-left_xxx-large slds-float_center slds-m-around_medium"  variant="brand" label="Submit" name="accept" onclick={handlecsmDelayedAdoptionClick}></lightning-button>
+                                <lightning-button class="slds-m-left_xxx-large slds-float_center slds-m-around_medium"  variant="brand" label="Close" name="close" onclick={handleCloseClick}></lightning-button>
+    
+                            </footer>
+                        </div>
+                    </section>
+                    <div class="slds-backdrop slds-backdrop_open"></div>
+                    </template>
+
+                    <!-- Failed stage notes before moving-->
+                    <template if:true={showNotesPopUpToMoveFailed}>
+                        <!-- Modal/Popup Box LWC starts here -->
+                        <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-05" aria-modal="true" aria-describedby="modal-content-id-5" class="slds-modal slds-fade-in-open">
+                            <div class="slds-modal__container">
+                                <!-- Modal/Popup Box LWC header here -->
+                                <header class="slds-modal__header">
+                                    <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" title="Close" onclick={closeModal}>
+                                        <lightning-icon icon-name="utility:close"
+                                            alternative-text="close"
+                                            variant="inverse"
+                                            size="small" ></lightning-icon>
+                                        <span class="slds-assistive-text">Close</span>
+                                    </button>
+                                    <h2 id="modal-heading-05" class="slds-text-heading_medium slds-hyphenate">{label.failedtNoteSection}</h2>
+                                </header>
+                                <!-- Modal/Popup Box LWC body starts here -->
+                                <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-5">
+                                    <template if:true={seFailedNoteValueValidity}>
+                                        <div class="slds-text-color_destructive">{label.FailedErrorMessage}</div>
+                                    </template>
+                                    <lightning-layout multiple-rows>   
+                                        <lightning-layout-item size="12" padding="around-small">
+                                            <!-- <span><b>{label.ReassignmentNoteLabel}</b></span><br></br> -->
+                                            <lightning-input-rich-text    
+                                            label-visible
+                                            required 
+                                            disabled-categories="INSERT_CONTENT,FORMAT_TEXT,FORMAT_FONT,FORMAT_BODY,ALIGN_TEXT,REMOVE_FORMATTING" 
+                                            value={seFailedNoteValue}
+                                            label={label.FailedNoteLabel}
+                                          >
+                                        </lightning-input-rich-text> 
+                                        <lightning-formatted-rich-text value={seFailedNoteValue} class="slds-hidden" ></lightning-formatted-rich-text>
+                                        <!-- <lightning-textarea value={reAssignmentNoteValue}></lightning-textarea> -->
+        
+                                            <!-- <lightning-input type="text" class="validatedSeReassign" required="true" label={label.ReassignmentNoteLabel} min-length="1" max-length="1000" ></lightning-input> -->
+                                             
+                                        </lightning-layout-item>
+                                    </lightning-layout>
+                                </div>
+                                <!-- Modal/Popup Box LWC footer starts here -->
+                                <footer class="slds-modal__footer">
+                                    <lightning-button class="slds-m-left_xxx-large slds-float_center slds-m-around_medium"  variant="brand" label="Submit" name="accept" onclick={handleFailedNoteClick}></lightning-button>
+                                    <lightning-button class="slds-m-left_xxx-large slds-float_center slds-m-around_medium"  variant="brand" label="Close" name="close" onclick={handleCloseClick}></lightning-button>
+        
+                                </footer>
+                            </div>
+                        </section>
+                        <div class="slds-backdrop slds-backdrop_open"></div>
+                        </template>
+    </lightning-card>  
+</div>
+</template>

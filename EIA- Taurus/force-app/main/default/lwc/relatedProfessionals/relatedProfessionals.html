@@ -1,0 +1,52 @@
+<!--
+  @description       : 
+  @author            : Maciej Konczal
+  @group             : 
+  @last modified on  : 05-28-2024
+  @last modified by  : Maciej Konczal
+-->
+<template>
+    <lightning-card title={title}>
+        <template if:false={isLoaded}>
+            <lightning-spinner variant="brand" size="small"> </lightning-spinner>
+        </template>
+        <template if:true={noPops}><p style="margin-left: 16px">No related records found.</p></template>
+        <template if:true={isLoaded} for:each={tableData} for:item="country">
+            <lightning-card key={country.country}>
+                <h3 slot="title">
+                    <template if:true={country.flagUrl}
+                        ><img style="max-width: 50px; padding-right: 10px" alt="Compnay logo" src={country.flagUrl}
+                    /></template>
+                    {country.country} ({country.popsCount})
+                </h3>
+                <div class="slds-m-around_medium">
+                    <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                        <thead>
+                            <tr class="slds-line-height_reset">
+                                <th class="" scope="col"><div class="slds-truncate" title="Status">Status</div></th>
+
+                                <th class="" scope="col">
+                                    <div class="slds-truncate" title="Counter">Total number</div>
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <template for:each={country.data} for:item="row">
+                                <tr key={row.id} class="slds-hint-parent">
+                                    <td data-label="Status">
+                                        <div class="slds-truncate" title={row.status}>{row.status}</div>
+                                    </td>
+
+                                    <td data-label="Counter">
+                                        <div class="slds-truncate" title={row.counter}>{row.counter}</div>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </lightning-card>
+        </template>
+    </lightning-card>
+</template>

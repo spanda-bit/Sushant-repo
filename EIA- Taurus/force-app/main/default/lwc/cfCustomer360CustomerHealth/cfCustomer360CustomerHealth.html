@@ -1,0 +1,89 @@
+<template>
+            <div class="slds-grid slds-wrap slds-is-relative ">
+            <div style="position: fixed;z-index: 999999;top: 0;right: 0;">
+  <omnistudio-toast class="flexcard-toast-element" theme="slds" title="" message="" styletype=""> </omnistudio-toast>
+</div>
+            <div if:true={showLoader} class="slds-is-absolute vloc-loader_override" style="height: 100%; width: 100%; min-height:50px; background: transparent; z-index: 99;">
+  <div>
+   <omnistudio-spinner
+      variant="brand"
+      alternative-text="Loading content..."
+      size="medium"
+      theme="slds"
+      ></omnistudio-spinner>
+  </div>
+</div>
+            <template if:false={hasPermission}>
+              You don't have required permissions to view this card.
+            </template>
+            <template if:true={hasPermission}>
+              <template if:true={hasRecords}>
+                        <template for:each={_records} for:item="record" for:index="rindex">
+                            <omnistudio-flex-card-state if:true={record}  key={record._flex.uniqueKey} data-recordid={record.Id} record={record} data-statue="true"  data-index="0" data-rindex={rindex} class="cf-vlocity-state-0 cf-vlocity-state slds-size_12-of-12"  tracking-obj={_childCardTrackingObj} >
+      <div if:true={cardLoaded} class="slds-grid slds-wrap slds-card slds-p-around_x-small slds-m-bottom_x-small" style="">
+          <div data-style-id="state0element0" class="slds-col   slds-p-around_x-small slds-size_12-of-12 " data-rindex={rindex} style="" >
+    <omnistudio-block data-style-id="state0element0_child"  card={card}  record={record}  label="Block"  collapsible="false"  collapsed-by-default="false"  action='\null'  theme="slds"  ><div class="slds-grid slds-wrap">
+          <div data-style-id="state0element0block_element0" class="slds-col   slds-size_12-of-12  condition-element" data-rindex={rindex} style="      
+        color:#0EDD03; "  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-14","field":"CustomerHealth","operator":"==","value":"Green","type":"custom","hasMergeField":false}]}' ><omnistudio-output-field data-style-id="state0element0block_element0_child"   card={card}  record={record}  merge-field="%3Cdiv%20class=%22slds-text-align_center%22%3E%3Cstrong%3E%3Cspan%20style=%22font-size:%2014pt;%22%3ECustomer%20Health:%20Green%3C/span%3E%3C/strong%3E%3C/div%3E%0A%3Cdiv%20class=%22slds-text-align_center%22%3E&nbsp;%3C/div%3E"  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-14","field":"CustomerHealth","operator":"==","value":"Green","type":"custom","hasMergeField":false}]}'  theme="slds"  ></omnistudio-output-field>
+      </div><div data-style-id="state0element0block_element1" class="slds-col   slds-size_12-of-12  condition-element" data-rindex={rindex} style="      
+        color:#FDE319; "  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-7","field":"CustomerHealth","operator":"==","value":"Yellow","type":"custom","hasMergeField":false}]}' ><omnistudio-output-field data-style-id="state0element0block_element1_child"   card={card}  record={record}  merge-field="%3Cdiv%20class=%22slds-text-align_center%22%3E%3Cstrong%3E%3Cspan%20style=%22font-size:%2014pt;%22%3ECustomer%20Health:%20Yellow%3C/span%3E%3C/strong%3E%3C/div%3E%0A%3Cdiv%20class=%22slds-text-align_center%22%3E&nbsp;%3C/div%3E"  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-7","field":"CustomerHealth","operator":"==","value":"Yellow","type":"custom","hasMergeField":false}]}'  theme="slds"  ></omnistudio-output-field>
+      </div><div data-style-id="state0element0block_element2" class="slds-col   slds-size_12-of-12  condition-element" data-rindex={rindex} style="      
+        color:#F71515; "  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-0","field":"CustomerHealth","operator":"==","value":"Red","type":"custom","hasMergeField":false}]}' ><omnistudio-output-field data-style-id="state0element0block_element2_child"   card={card}  record={record}  merge-field="%3Cdiv%20class=%22slds-text-align_center%22%3E%3Cstrong%3E%3Cspan%20style=%22font-size:%2014pt;%22%3ECustomer%20Health:%20Red%3C/span%3E%3C/strong%3E%3C/div%3E%0A%3Cdiv%20class=%22slds-text-align_center%22%3E&nbsp;%3C/div%3E"  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-0","field":"CustomerHealth","operator":"==","value":"Red","type":"custom","hasMergeField":false}]}'  theme="slds"  ></omnistudio-output-field>
+      </div><div data-style-id="state0element0block_element3" class="slds-col   slds-size_12-of-12  condition-element" data-rindex={rindex} style="      
+        color:#A6A6A6; "  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-0","field":"CustomerHealth","operator":"==","value":"Grey","type":"custom","hasMergeField":false}]}' ><omnistudio-output-field data-style-id="state0element0block_element3_child"   card={card}  record={record}  merge-field="%3Cdiv%20class=%22slds-text-align_center%22%3E%3Cstrong%3E%3Cspan%20style=%22font-size:%2014pt;%22%3ECustomer%20Health:%20Grey%3C/span%3E%3C/strong%3E%3C/div%3E%0A%3Cdiv%20class=%22slds-text-align_center%22%3E&nbsp;%3C/div%3E"  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-0","field":"CustomerHealth","operator":"==","value":"Grey","type":"custom","hasMergeField":false}]}'  theme="slds"  ></omnistudio-output-field>
+      </div><div data-style-id="state0element0block_element4" class="slds-col   slds-size_12-of-12 " data-rindex={rindex} style="" ><omnistudio-output-field data-style-id="state0element0block_element4_child"   card={card}  record={record}  placeholder="-"  type="text"  field-name="DateTimeLastUpdated"  label="Customer Health Last Updated"  theme="slds"  ></omnistudio-output-field>
+      </div><div data-style-id="state0element0block_element5" class="slds-col   slds-size_12-of-12 " data-rindex={rindex} style="" ><omnistudio-output-field data-style-id="state0element0block_element5_child"   card={card}  record={record}  placeholder="-"  type="text"  field-name="Notes"  label="Notes"  theme="slds"  ></omnistudio-output-field>
+      </div><div data-style-id="state0element0block_element6" class="slds-col  slds-border_top slds-border_right slds-border_bottom slds-border_left slds-p-top_xx-small slds-m-bottom_x-small  slds-size_12-of-12  " data-rindex={rindex} style="     border-top: #cccccc 1px solid;border-right: #cccccc 1px solid;border-bottom: #cccccc 1px solid;border-left: #cccccc 1px solid; 
+    border-radius:0.25rem;     " ><omnistudio-flex-action data-style-id="state0element0block_element6_child"  tracking-obj={_childCardTrackingObj}  class= "state0element0block_element6_child flexActionElement" 
+        data-action-element-class="state0element0block_element6_child" data-action-key="state0element0block_element6" onexecuteaction={performAction} data-show-spinner="false"
+        data-element-label="block0action5"   state-obj={record}  card={card}  record={record}  label="Update Customer Health"  icon-name="standard-default"  action-list='\[{"stateAction":{"id":"flex-action-1693933839487","type":"Flyout","openUrlIn":"Current Window","flyoutType":"OmniScripts","openFlyoutIn":"Modal","channelName":"close_modal","layoutType":"lightning","osName":"csm/NewCustomerHealthUpdate/English","flyoutLwc":"csm-new-customer-health-update-english","hasExtraParams":true,"flyoutParams":{"ContextId":"{recordId}"}},"key":"1693920837032-uqyd0s6cx","label":"Update Customer Health","draggable":true,"isOpen":true,"actionIndex":0}]'  flyout-details='\{"openFlyoutIn":"Modal"}'  flyout-channel="close_modal"  display-as-button="false"  hide-action-icon="true"  button-variant="neutral"  styles='\{"label":{"textAlign":"center","color":"#1B5297"}}'  theme="slds"  ><div slot="modalflyout" class="block0action5action0 " ><omnistudio-custom-lwc-wrapper element-name="c-csm-new-customer-health-update-english" property='\{"prefill":"{\"omniscriptEmbeddedSource\":\"flyout\",\"ContextId\":\"{recordId}\"}"}' records={records} record-id={recordId} record={record}  card={card}  action={modalAction.block0action5action0} >
+     <c-csm-new-customer-health-update-english   layout='lightning'    ></c-csm-new-customer-health-update-english>
+    </omnistudio-custom-lwc-wrapper></div></omnistudio-flex-action>
+      </div>
+        </div></omnistudio-block>
+    </div>
+        </div>
+      </omnistudio-flex-card-state>
+                        </template>
+                      </template>
+                      <template if:false={hasRecords}>
+                            <omnistudio-flex-card-state  record={record} data-statue="false"  data-index="0" data-rindex={rindex} class="cf-vlocity-state-0 cf-vlocity-state slds-size_12-of-12"  tracking-obj={_childCardTrackingObj} >
+      <div if:true={cardLoaded} class="slds-grid slds-wrap slds-card slds-p-around_x-small slds-m-bottom_x-small" style="">
+          <div data-style-id="state0element0" class="slds-col   slds-p-around_x-small slds-size_12-of-12 " data-rindex={rindex} style="" >
+    <omnistudio-block data-style-id="state0element0_child"  card={card}  record={record}  label="Block"  collapsible="false"  collapsed-by-default="false"  action='\null'  theme="slds"  ><div class="slds-grid slds-wrap">
+          <div data-style-id="state0element0block_element0" class="slds-col   slds-size_12-of-12  condition-element" data-rindex={rindex} style="      
+        color:#0EDD03; "  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-14","field":"CustomerHealth","operator":"==","value":"Green","type":"custom","hasMergeField":false}]}' ><omnistudio-output-field data-style-id="state0element0block_element0_child"   card={card}  record={record}  merge-field="%3Cdiv%20class=%22slds-text-align_center%22%3E%3Cstrong%3E%3Cspan%20style=%22font-size:%2014pt;%22%3ECustomer%20Health:%20Green%3C/span%3E%3C/strong%3E%3C/div%3E%0A%3Cdiv%20class=%22slds-text-align_center%22%3E&nbsp;%3C/div%3E"  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-14","field":"CustomerHealth","operator":"==","value":"Green","type":"custom","hasMergeField":false}]}'  theme="slds"  ></omnistudio-output-field>
+      </div><div data-style-id="state0element0block_element1" class="slds-col   slds-size_12-of-12  condition-element" data-rindex={rindex} style="      
+        color:#FDE319; "  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-7","field":"CustomerHealth","operator":"==","value":"Yellow","type":"custom","hasMergeField":false}]}' ><omnistudio-output-field data-style-id="state0element0block_element1_child"   card={card}  record={record}  merge-field="%3Cdiv%20class=%22slds-text-align_center%22%3E%3Cstrong%3E%3Cspan%20style=%22font-size:%2014pt;%22%3ECustomer%20Health:%20Yellow%3C/span%3E%3C/strong%3E%3C/div%3E%0A%3Cdiv%20class=%22slds-text-align_center%22%3E&nbsp;%3C/div%3E"  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-7","field":"CustomerHealth","operator":"==","value":"Yellow","type":"custom","hasMergeField":false}]}'  theme="slds"  ></omnistudio-output-field>
+      </div><div data-style-id="state0element0block_element2" class="slds-col   slds-size_12-of-12  condition-element" data-rindex={rindex} style="      
+        color:#F71515; "  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-0","field":"CustomerHealth","operator":"==","value":"Red","type":"custom","hasMergeField":false}]}' ><omnistudio-output-field data-style-id="state0element0block_element2_child"   card={card}  record={record}  merge-field="%3Cdiv%20class=%22slds-text-align_center%22%3E%3Cstrong%3E%3Cspan%20style=%22font-size:%2014pt;%22%3ECustomer%20Health:%20Red%3C/span%3E%3C/strong%3E%3C/div%3E%0A%3Cdiv%20class=%22slds-text-align_center%22%3E&nbsp;%3C/div%3E"  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-0","field":"CustomerHealth","operator":"==","value":"Red","type":"custom","hasMergeField":false}]}'  theme="slds"  ></omnistudio-output-field>
+      </div><div data-style-id="state0element0block_element3" class="slds-col   slds-size_12-of-12  condition-element" data-rindex={rindex} style="      
+        color:#A6A6A6; "  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-0","field":"CustomerHealth","operator":"==","value":"Grey","type":"custom","hasMergeField":false}]}' ><omnistudio-output-field data-style-id="state0element0block_element3_child"   card={card}  record={record}  merge-field="%3Cdiv%20class=%22slds-text-align_center%22%3E%3Cstrong%3E%3Cspan%20style=%22font-size:%2014pt;%22%3ECustomer%20Health:%20Grey%3C/span%3E%3C/strong%3E%3C/div%3E%0A%3Cdiv%20class=%22slds-text-align_center%22%3E&nbsp;%3C/div%3E"  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-0","field":"CustomerHealth","operator":"==","value":"Grey","type":"custom","hasMergeField":false}]}'  theme="slds"  ></omnistudio-output-field>
+      </div><div data-style-id="state0element0block_element4" class="slds-col   slds-size_12-of-12 " data-rindex={rindex} style="" ><omnistudio-output-field data-style-id="state0element0block_element4_child"   card={card}  record={record}  placeholder="-"  type="text"  field-name="DateTimeLastUpdated"  label="Customer Health Last Updated"  theme="slds"  ></omnistudio-output-field>
+      </div><div data-style-id="state0element0block_element5" class="slds-col   slds-size_12-of-12 " data-rindex={rindex} style="" ><omnistudio-output-field data-style-id="state0element0block_element5_child"   card={card}  record={record}  placeholder="-"  type="text"  field-name="Notes"  label="Notes"  theme="slds"  ></omnistudio-output-field>
+      </div><div data-style-id="state0element0block_element6" class="slds-col  slds-border_top slds-border_right slds-border_bottom slds-border_left slds-p-top_xx-small slds-m-bottom_x-small  slds-size_12-of-12  " data-rindex={rindex} style="     border-top: #cccccc 1px solid;border-right: #cccccc 1px solid;border-bottom: #cccccc 1px solid;border-left: #cccccc 1px solid; 
+    border-radius:0.25rem;     " ><omnistudio-flex-action data-style-id="state0element0block_element6_child"  tracking-obj={_childCardTrackingObj}  class= "state0element0block_element6_child flexActionElement" 
+        data-action-element-class="state0element0block_element6_child" data-action-key="state0element0block_element6" onexecuteaction={performAction} data-show-spinner="false"
+        data-element-label="block0action5"   state-obj={record}  card={card}  record={record}  label="Update Customer Health"  icon-name="standard-default"  action-list='\[{"stateAction":{"id":"flex-action-1693933839487","type":"Flyout","openUrlIn":"Current Window","flyoutType":"OmniScripts","openFlyoutIn":"Modal","channelName":"close_modal","layoutType":"lightning","osName":"csm/NewCustomerHealthUpdate/English","flyoutLwc":"csm-new-customer-health-update-english","hasExtraParams":true,"flyoutParams":{"ContextId":"{recordId}"}},"key":"1693920837032-uqyd0s6cx","label":"Update Customer Health","draggable":true,"isOpen":true,"actionIndex":0}]'  flyout-details='\{"openFlyoutIn":"Modal"}'  flyout-channel="close_modal"  display-as-button="false"  hide-action-icon="true"  button-variant="neutral"  styles='\{"label":{"textAlign":"center","color":"#1B5297"}}'  theme="slds"  ><div slot="modalflyout" class="block0action5action0 " ><omnistudio-custom-lwc-wrapper element-name="c-csm-new-customer-health-update-english" property='\{"prefill":"{\"omniscriptEmbeddedSource\":\"flyout\",\"ContextId\":\"{recordId}\"}"}' records={records} record-id={recordId} record={record}  card={card}  action={modalAction.block0action5action0} >
+     <c-csm-new-customer-health-update-english   layout='lightning'    ></c-csm-new-customer-health-update-english>
+    </omnistudio-custom-lwc-wrapper></div></omnistudio-flex-action>
+      </div>
+        </div></omnistudio-block>
+    </div>
+        </div>
+      </omnistudio-flex-card-state>
+                      </template>
+            </template>
+            <template if:true={hasError}>
+            {error}
+            </template>
+            
+      <omnistudio-action action-wrapperclass="slds-hide" re-render-flyout class="action-trigger slds-col" onupdateos={updateOmniscript} onselectcards={updateSelectedCards} onsetvalue={updateAction} onfireactionevent={actionEvtHandler}>
+      
+      </omnistudio-action>
+  
+            <omnistudio-action class="execute-action" re-render-flyout action-wrapperclass="slds-hide" onupdateos={updateOmniscript} onselectcards={updateSelectedCards} onsetvalue={updateAction} onfireactionevent={actionEvtHandler}>
+            
+            </omnistudio-action>
+            </div>
+          </template>

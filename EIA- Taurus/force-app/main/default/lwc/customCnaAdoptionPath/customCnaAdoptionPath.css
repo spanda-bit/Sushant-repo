@@ -1,0 +1,16 @@
+.slds-modal__header {
+    background-color: #f4f6f9;
+}
+
+.slds-modal__container {
+    max-width: 50rem;
+}
+
+.slds-modal__content {
+    padding: 2rem;
+}
+.cssborder {
+
+    border: 1px solid black;
+
+}

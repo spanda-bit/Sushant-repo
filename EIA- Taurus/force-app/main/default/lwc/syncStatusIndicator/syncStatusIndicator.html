@@ -1,0 +1,23 @@
+<template>
+  <template if:true={show}>
+    <lightning-card>
+      <c-help-center-sync-status
+        data-id="zendesk-sync-status"
+        props={zendeskComponentProps}
+      >
+        <lightning-button
+          label="Sync to Help Centers"
+          title="Sync to Help Centers"
+          onclick={handleSyncClick}
+          class="sync_button"
+          slot="syncButton"
+        ></lightning-button>
+      </c-help-center-sync-status>
+      <c-help-center-sync-status
+        data-id="intercom-sync-status"
+        props={intercomComponentProps}
+      >
+      </c-help-center-sync-status>
+    </lightning-card>
+  </template>
+</template>

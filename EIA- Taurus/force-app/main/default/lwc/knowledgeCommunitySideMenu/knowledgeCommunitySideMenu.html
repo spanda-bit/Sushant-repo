@@ -1,0 +1,11 @@
+<template>
+    <lightning-vertical-navigation onselect={itemClick} shaded>
+        <lightning-vertical-navigation-section label="Categories">
+            <template for:each={wrapped_records} for:item="w_record">
+                <lightning-vertical-navigation-item label={w_record} name={w_record} key={w_record}></lightning-vertical-navigation-item>
+                <c-knowledge-community-subitem  key={w_record} label={w_record} name={w_record} currentcat={w_record}></c-knowledge-community-subitem>
+            </template>
+            
+        </lightning-vertical-navigation-section>
+    </lightning-vertical-navigation>
+</template>

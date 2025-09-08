@@ -1,0 +1,73 @@
+<aura:component controller = "AccountAddendumController" implements="flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,force:lightningQuickActionWithoutHeader" access="global" >
+	<!-- Data Table Attributes -->
+    <aura:attribute name="data" type="Object"/>
+    <aura:attribute name="ProductData" type="Object"/>
+    <aura:attribute name="columns" type="List"/>
+    <aura:attribute name="ProductColumns" type="List"/>
+    <aura:attribute name="selectedPriceBook" type="String" />
+    <aura:attribute name="maxRowSelection" type="Integer" default="1"/>
+    <aura:attribute name="maxRowSelectionProducts" type="Integer" />
+    <aura:attribute name="selectedRowId" type="String"/>
+    <aura:attribute name="selectedPriceBookName" type="String" />
+    <aura:attribute name="selectedProductIds" type="Product2[]" />
+    
+    <!-- Other Attributes -->
+    <aura:attribute name="isStep1" type="Boolean" />
+    <aura:attribute name="isStep2" type="Boolean" default="false"/>
+    <aura:attribute name="message" type="String" default=""/>
+    
+    <!-- Handler-->
+    <aura:handler name="init" value="{! this }" action="{! c.init }"/>
+    
+    
+    <div class="modal-header slds-modal__header slds-size_1-of-1">
+    <h1 class="title slds-text-heading_medium"><b>Account Addendum</b></h1>
+    </div>
+    
+    <aura:if isTrue="{!v.isStep1}">
+        <div style="height: 300px">
+            <!--h1><b><center>Active PriceBook</center></b></h1-->
+            <lightning:datatable
+                columns="{!v.columns }"
+                data="{!v.data }"
+                keyField="id"
+                maxRowSelection="{!v.maxRowSelection }"
+                onrowselection="{! c.updateSelectedText }"/>
+        </div>
+    	<div style="margin-top:2%;">
+        <div class="modal-footer slds-modal__footer slds-size_1-of-1">
+            <lightning:button variant="Brand" class="slds-button" label="Next" onclick="{!c.onPricingChange}"/>
+            <!--lightning:button variant="Neutral" class="slds-button" label="Cancel" onclick="{!c.handleExit}"/-->
+            </div>
+        <!--lightning:button 		  label="Next"
+                                  title="Next"
+                                  onclick="{!c.selectPriceBook}"
+                                  /-->
+        </div>
+        <aura:set attribute="else">
+           
+        	<div style="height: 300px">
+            <h1><b><center>{!v.message}</center></b></h1>    
+            <lightning:datatable
+                columns="{!v.ProductColumns}"
+                data="{!v.ProductData}"
+                keyField="id"
+                maxRowSelection="{!v.maxRowSelectionProducts}"
+                onrowselection="{! c.updateSelectedTextProducts}"/>
+        </div>
+    	<div style="margin-top:2%;">
+            <div class="modal-footer slds-modal__footer slds-size_1-of-1">
+            <lightning:button variant="Brand" class="slds-button" label="Previous" onclick="{!c.Previous}"/>
+            <lightning:button variant="Brand" class="slds-button" label="Save" onclick="{!c.Save}"/>
+            <!--lightning:button variant="Neutral" class="slds-button" label="Cancel" onclick="{!c.handleExit}"/-->
+            </div>
+        	<!--lightning:button     label="Save"
+                                  title="Save"
+                                  onclick="{!c.Save}"
+                                  /-->
+        </div>
+                  
+        </aura:set>
+    </aura:if>
+    
+</aura:component>

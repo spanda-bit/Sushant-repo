@@ -1,0 +1,350 @@
+<aura:component implements="flexipage:availableForRecordHome,force:hasRecordId,force:lightningQuickAction" 
+                controller="GpCrmI_DESDataViewerController"
+                access="global" >
+    
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    <aura:attribute name="recordId" type="String" />
+    <aura:attribute name="meetings" type="DES_Meeting__c[]" />
+    <aura:attribute name="questions" type="DES_Lead_Question__c[]" />
+    <aura:attribute name="proposals" type="DES_Proposal__c[]" />
+    <aura:attribute name="desLeads" type="DES_Lead__c[]" />
+    <aura:attribute name="lead" type="Object"/>
+    <aura:attribute name="recordLoadError" type="String"/>
+    
+    <force:recordData aura:id="recordLoader"
+                      recordId="{!v.recordId}"
+                      fields="Name,Email,Phone,Company,Country,State"
+                      targetFields="{!v.lead}"
+                      targetError="{!v.recordLoadError}"
+                      recordUpdated="{!c.recordUpdated}"
+                      />
+    
+    
+    <!-- To increase the width from the default modal used by the quick action-->
+    <aura:html tag="style">
+        .cuf-content { padding: 0 0rem !important; } 
+        .slds-p-around--medium {
+        padding: 0rem !important; } 
+        .slds-modal__content{ height:unset !important;
+        max-height:unset !important; } 
+        .slds-modal__container{ max-width:80rem
+        !important; width:90% !important; }
+    </aura:html>
+    
+    
+    
+    <div class="slds-p-around_small">
+
+        <!-- START Lead Info -->
+        <div class="slds-page-header slds-page-header_record-home">
+            <div class="slds-page-header__row">
+                <div class="slds-page-header__col-title">
+                    <div class="slds-media slds-m-top_xx-small">
+                        <div class="slds-media__figure">
+                            <span class="slds-icon_container slds-icon-standard-lead">
+                                <span class="slds-avatar slds-avatar_medium">
+                                    <img alt="Person name" src="/img/icon/t4v35/standard/lead_120.png" />
+                                </span>
+                                <span class="slds-assistive-text">Lead</span>
+                            </span>
+                        </div>
+                        <div class="slds-media__body">
+                            <div class="slds-page-header__name">
+                                <div class="slds-page-header__name-title">
+                                    <h1>
+                                        <span>Lead</span>
+                                        <span class="slds-page-header__title slds-truncate">{!v.lead.Name}</span>
+                                    </h1>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+               
+            </div>
+            <div class="slds-page-header__row slds-page-header__row_gutters">
+                <div class="slds-page-header__col-details">
+                    <ul class="slds-page-header__detail-row">
+                        <li class="slds-page-header__detail-block">
+                            <div class="slds-text-title slds-truncate" title="Field 1">Company</div>
+                            <div class="slds-truncate" title="Description that demonstrates truncation with a long text field.">
+                                {!v.lead.Company}</div>
+                        </li>
+                        <li class="slds-page-header__detail-block">
+                            <div class="slds-text-title slds-truncate" title="Field 1">Email</div>
+                            <div class="slds-truncate" title="Description that demonstrates truncation with a long text field.">
+                                {!v.lead.Email}</div>
+                        </li>
+                        <li class="slds-page-header__detail-block">
+                            <div class="slds-text-title slds-truncate" title="Field 1">Phone</div>
+                            <div class="slds-truncate" >{!v.lead.Phone}</div>
+                        </li>
+                        <li class="slds-page-header__detail-block">
+                            <div class="slds-text-title slds-truncate" title="Field 1">Country</div>
+                            <div class="slds-truncate" >{!v.lead.Country}</div>
+                        </li>
+                        <li class="slds-page-header__detail-block">
+                            <div class="slds-text-title slds-truncate" title="Field 1">State</div>
+                            <div class="slds-truncate" >{!v.lead.State}</div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <!-- END Lead Info -->
+
+
+        <!-- START Meetings -->
+        <div class="slds-panel slds-size_full slds-panel_docked slds-panel_docked-left slds-is-open slds-m-top_x-small">
+            <div class="slds-panel__header">
+                <h2 class="slds-panel__header-title slds-text-heading_small slds-truncate" title="Panel Header">
+                    Meetings</h2>
+                <div class="slds-panel__header-actions">
+                    
+                </div>
+            </div>
+            <div class="slds-panel__body">
+
+            <aura:if isTrue="{!empty(v.meetings)}">
+                <div class="slds-illustration slds-illustration_small" aria-hidden="true">
+                    <img src="/img/chatter/Desert.svg" class="slds-illustration__svg" alt=""/>
+                    <div class="slds-text-color_weak">
+                        <h3 class="slds-text-heading_medium">No meetings for this Lead</h3>
+                    </div>
+                </div>
+                <aura:set attribute="else">
+                    <ul class="slds-grid slds-wrap slds-grid_pull-padded">
+                        <aura:iteration items="{!v.meetings}" var="item">
+                            <li class="slds-p-horizontal_small slds-size_1-of-1 slds-medium-size_1-of-3">
+                                <article class="slds-tile slds-media slds-card__tile slds-hint-parent">
+                                    <div class="slds-media__figure">
+                                    <span class="slds-icon_container slds-icon-standard-contract" title="account">
+                                        <span class="slds-avatar slds-avatar_small">
+											<img src="/img/icon/t4v35/standard/contract_120.png" />
+                                        </span>
+
+                                    </span>
+                                    </div>
+                                    <div class="slds-media__body">
+                                        <div class="slds-grid slds-grid_align-spread slds-has-flexi-truncate">
+                                            <h3 class="slds-tile__title slds-truncate" title="Related Record Title 1">
+                                                <a href="{!'/'+item.Id }" target="_blank">{!item.Contact_Info__c }</a>
+                                            </h3>
+                                        </div>
+                                        <div class="slds-tile__detail">
+                                            <dl class="slds-list_horizontal slds-wrap">
+                                                <dt class="slds-item_label slds-text-color_weak slds-truncate" title="First Label">
+                                                    Contact info:</dt>
+                                                <dd class="slds-item_detail slds-truncate" title="Description for first label">
+                                                    {!item.Contact_Info__c }</dd>
+                                                <dt class="slds-item_label slds-text-color_weak slds-truncate" title="Second Label">
+                                                    Type:</dt>
+                                                <dd class="slds-item_detail slds-truncate" title="Description for second label">
+                                                    {!item.Type__c}</dd>
+                                                <dt class="slds-item_label slds-text-color_weak slds-truncate" title="Second Label">
+                                                    Date:</dt>
+                                                <dd class="slds-item_detail slds-truncate" title="Description for second label">
+                                                    {!item.Date__c}</dd>
+                                                <dt class="slds-item_label slds-text-color_weak slds-truncate" title="Second Label">
+                                                    Status:</dt>
+                                                <dd class="slds-item_detail slds-truncate" title="Description for second label">
+                                                    {!item.Status__c}</dd>
+
+                                                <dt class="slds-item_label slds-text-color_weak slds-truncate" title="Second Label">
+                                                    Invites:</dt>
+                                                <dd class="slds-item_detail slds-truncate" title="Description for second label">
+                                                    <a href="{!item.Google_Calendar_Link__c}" target="_blank" >
+                                                        Google</a>
+                                                    <a href="{!item.ICal_Calendar_Link__c}" target="_blank" class="slds-m-left_x-small">
+                                                        iCal</a>
+                                                    <a href="{!item.Office_365_Calendar_Link__c}" target="_blank" class="slds-m-left_x-small">
+                                                        Office 365</a>
+                                                    <a href="{!item.Outlook_Calendar_Link__c}" target="_blank" class="slds-m-left_x-small">
+                                                        Outlook</a>
+                                                    <a href="{!item.Yahoo_Calendar_Link__c}" target="_blank" class="slds-m-left_x-small">
+                                                        Yahoo</a>
+                                                </dd>
+
+
+                                            </dl>
+                                        </div>
+                                    </div>
+                                </article>
+                            </li>
+                        </aura:iteration>
+                    </ul>
+                </aura:set>
+
+            </aura:if>
+
+
+
+            </div>
+        </div>
+        <!-- START Meetings-->
+
+        <!-- START Questions -->
+        <div class="slds-panel slds-size_full slds-panel_docked slds-panel_docked-left slds-is-open slds-m-top_x-small">
+            <div class="slds-panel__header">
+                <h2 class="slds-panel__header-title slds-text-heading_small slds-truncate" title="Panel Header">
+                    Questions</h2>
+                <div class="slds-panel__header-actions">
+                    
+                </div>
+            </div>
+            <div class="slds-panel__body">
+
+            <aura:if isTrue="{!empty(v.questions)}">
+                <div class="slds-illustration slds-illustration_small" aria-hidden="true">
+                    <img src="/img/chatter/Desert.svg" class="slds-illustration__svg" alt=""/>
+                    <div class="slds-text-color_weak">
+                        <h3 class="slds-text-heading_medium">No questions for this Lead</h3>
+                    </div>
+                </div>
+                <aura:set attribute="else">
+                    <ul class="slds-grid slds-wrap slds-grid_pull-padded">
+                        <aura:iteration items="{!v.questions}" var="item">
+                            <li class="slds-p-horizontal_small slds-size_1-of-1 slds-medium-size_1-of-3">
+                                <article class="slds-tile slds-media slds-card__tile slds-hint-parent">
+                                    <div class="slds-media__figure">
+                                    <span class="slds-icon_container slds-icon-standard-note" title="account">
+                                        <span class="slds-avatar slds-avatar_small">
+											<img src="/img/icon/t4v35/standard/note_120.png" />
+                                        </span>
+                                    </span>
+                                    </div>
+                                    <div class="slds-media__body">
+                                        <div class="slds-grid slds-grid_align-spread slds-has-flexi-truncate">
+                                            <h3 class="slds-tile__title slds-truncate" title="Related Record Title 1">
+                                                <a href="#">{!item.Lead_Intent_Question__c }</a>
+                                            </h3>
+                                        </div>
+                                        <div class="slds-tile__detail">
+                                            {!item.Lead_Intent_Answer__c }
+                                        </div>
+                                    </div>
+                                </article>
+                            </li>
+                        </aura:iteration>
+                    </ul>
+                </aura:set>
+
+            </aura:if>
+
+            </div>
+        </div>
+        <!-- END Questions -->
+
+        <!-- START Proposals -->
+        <div class="slds-panel slds-size_full slds-panel_docked slds-panel_docked-left slds-is-open slds-m-top_x-small">
+            <div class="slds-panel__header">
+                <h2 class="slds-panel__header-title slds-text-heading_small slds-truncate" title="Panel Header">
+                    Proposals</h2>
+                <div class="slds-panel__header-actions">
+                    
+                </div>
+            </div>
+            <div class="slds-panel__body">
+
+                <aura:if isTrue="{!empty(v.proposals)}">
+                    <div class="slds-illustration slds-illustration_small" aria-hidden="true">
+                        <img src="/img/chatter/Desert.svg" class="slds-illustration__svg" alt=""/>
+                        <div class="slds-text-color_weak">
+                            <h3 class="slds-text-heading_medium">No proposals for this Lead</h3>
+                        </div>
+                    </div>
+                    <aura:set attribute="else">
+                        <ul class="slds-grid slds-wrap slds-grid_pull-padded">
+                            <aura:iteration items="{!v.proposals}" var="item">
+                                <li class="slds-p-horizontal_small slds-size_1-of-1 slds-medium-size_1-of-3">
+                                    <article class="slds-tile slds-media slds-card__tile slds-hint-parent">
+                                        <div class="slds-media__figure">
+                                    <span class="slds-icon_container slds-icon-standard-opportunity" title="account">
+                                        <span class="slds-avatar slds-avatar_small">
+											<img src="/img/icon/t4v35/standard/opportunity_120.png" />
+                                        </span>
+                                    </span>
+                                        </div>
+                                        <div class="slds-media__body">
+                                            <div class="slds-grid slds-grid_align-spread slds-has-flexi-truncate">
+                                                <h3 class="slds-tile__title slds-truncate" title="Related Record Title 1">
+                                                    <a href="#">{!item.Name }</a>
+                                                </h3>
+                                            </div>
+                                            <div class="slds-tile__detail">
+                                                <dl class="slds-list_horizontal slds-wrap">
+                                                    <dt class="slds-item_label slds-text-color_weak slds-truncate" title="First Label">
+                                                        Price:</dt>
+                                                    <dd class="slds-item_detail slds-truncate" title="Description for first label">
+                                                        {!item.CurrencyIsoCode} {!item.Price_Value__c }</dd>
+                                                    <dt class="slds-item_label slds-text-color_weak slds-truncate" title="Second Label">
+                                                        Order:</dt>
+                                                    <dd class="slds-item_detail slds-truncate" title="Description for second label">
+                                                        {!item.Order__c}</dd>
+                                                    <dt class="slds-item_label slds-text-color_weak slds-truncate" title="Second Label">
+                                                        Subtitle:</dt>
+                                                    <dd class="slds-item_detail slds-truncate" title="Description for second label">
+                                                        {!item.Subtitle__c}</dd>
+                                                    <dt class="slds-item_label slds-text-color_weak slds-truncate" title="Second Label">
+                                                        Description:</dt>
+                                                    <dd class="slds-item_detail slds-truncate" title="Description for second label">
+                                                        {!item.Description__c}</dd>
+                                                </dl>
+                                            </div>
+                                        </div>
+                                    </article>
+                                </li>
+                            </aura:iteration>
+                        </ul>
+                    </aura:set>
+
+                </aura:if>
+
+
+            </div>
+        </div>
+        <!-- END Proposals -->
+
+        <!-- START DES Leads -->
+        <div class="slds-panel slds-size_full slds-panel_docked slds-panel_docked-left slds-is-open slds-m-top_x-small">
+            <div class="slds-panel__header">
+                <h2 class="slds-panel__header-title slds-text-heading_small slds-truncate" title="Panel Header">
+                    DES Leads</h2>
+                <div class="slds-panel__header-actions">
+
+                </div>
+            </div>
+            <div class="slds-panel__body">
+                <ul class="slds-grid slds-wrap slds-grid_pull-padded">
+                    <aura:iteration items="{!v.desLeads}" var="item">
+                        <li class="slds-p-horizontal_small slds-size_1-of-1 slds-medium-size_1-of-3">
+                            <article class="slds-tile slds-media slds-card__tile slds-hint-parent">
+                                <div class="slds-media__figure">
+                                    <span class="slds-icon_container slds-icon-standard-opportunity" title="account">
+                                        <span class="slds-avatar slds-avatar_small">
+											<img src="/img/icon/t4v35/standard/contact_120.png" />
+                                        </span>
+                                    </span>
+                                </div>
+                                <div class="slds-media__body">
+                                    <div class="slds-grid slds-grid_align-spread slds-has-flexi-truncate">
+                                        <h3 class="slds-tile__title slds-truncate" title="Related Record Title 1">
+                                            <a href="{!'/'+item.Id }" target="_blank" title="{!item.DES_Id__c}">{!item.Name }</a>
+                                        </h3>
+                                    </div>
+
+                                </div>
+                            </article>
+                        </li>
+                    </aura:iteration>
+                </ul>
+            </div>
+        </div>
+        <!-- START DES Leads -->
+        
+        
+        
+        
+        
+    </div>
+</aura:component>

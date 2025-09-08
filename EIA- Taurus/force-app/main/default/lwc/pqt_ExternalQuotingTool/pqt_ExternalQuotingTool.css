@@ -1,0 +1,175 @@
+/* Enhanced styles for the quote calculator */
+
+.expanded-section {
+    background-color: var(--slds-g-color-neutral-base-200);
+    border-left: 4px solid var(--slds-g-color-border-brand-dark);
+    border-top: 1px solid var(--slds-g-color-border-base);
+    padding: var(--slds-g-spacing-xx-small) var(--slds-g-spacing-x-small);
+    margin-top: var(--slds-g-spacing-xx-small);
+    border-radius: var(--slds-g-radius-small);
+}
+
+/* Tab styling enhancements */
+.slds-tabs_default .slds-tabs__item.slds-is-active .slds-tabs__link {
+    background-color: var(--slds-g-color-brand-base-10);
+    border-bottom-color: var(--slds-g-color-brand-base);
+}
+
+/* Sidebar styling */
+.slds-col.slds-size_1-of-4 {
+    border-left: 1px solid var(--slds-g-color-border-base);
+    padding-left: var(--slds-g-spacing-medium);
+}
+
+/* Recent calculations button styling */
+.slds-size_1-of-1.slds-text-align_left {
+    justify-content: flex-start;
+    text-align: left;
+    white-space: normal;
+    word-wrap: break-word;
+}
+
+/* Fee input error styling */
+.slds-text-color_error {
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+}
+
+/* Loading spinner container */
+.slds-text-align_center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Quote results section styling */
+.slds-box.slds-theme_shade {
+    background-color: var(--slds-g-color-neutral-base-95);
+    border: 1px solid var(--slds-g-color-border-base);
+    padding: var(--slds-g-spacing-large);
+    margin: var(--slds-g-spacing-medium) 0;
+}
+
+/* Professional details section styling */
+.slds-box.slds-border_left {
+    border-left: 3px solid var(--slds-g-color-brand-base);
+    background-color: var(--slds-g-color-neutral-base-100);
+    transition: all 0.2s ease-in-out;
+}
+
+.slds-box.slds-border_left:hover {
+    box-shadow: var(--slds-g-shadow-2);
+    border-left-color: var(--slds-g-color-brand-base-80);
+}
+
+/* Section title styling */
+.slds-section__title .slds-text-heading_medium {
+    color: var(--slds-g-color-brand-base);
+    font-weight: 600;
+}
+
+/* Button container spacing */
+.slds-m-top_large.slds-text-align_right {
+    border-top: 1px solid var(--slds-g-color-border-base);
+    padding-top: var(--slds-g-spacing-medium);
+    margin-top: var(--slds-g-spacing-large);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .slds-col.slds-size_1-of-4 {
+        border-left: none;
+        border-top: 1px solid var(--slds-g-color-border-base);
+        padding-left: 0;
+        padding-top: var(--slds-g-spacing-medium);
+        margin-top: var(--slds-g-spacing-medium);
+    }
+    
+    .slds-col.slds-size_3-of-4 {
+        padding-right: 0;
+    }
+}
+
+/* Worker row number styling */
+.slds-text-heading_small[style*="font-weight: bold"] {
+    color: var(--slds-g-color-brand-base);
+    background-color: var(--slds-g-color-brand-base-10);
+    padding: var(--slds-g-spacing-xx-small) var(--slds-g-spacing-x-small);
+    border-radius: var(--slds-g-radius-small);
+    display: inline-block;
+}
+
+/* Calculate button enhancement */
+.slds-button.slds-button_brand {
+    min-width: 120px;
+    font-weight: 600;
+}
+
+/* Validation error styling */
+.slds-has-error .slds-input,
+.slds-has-error .slds-combobox__input {
+    border-color: var(--slds-g-color-error-base);
+}
+
+/* Loading state overlay */
+.loading-overlay {
+    position: relative;
+}
+
+.loading-overlay::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.8);
+    z-index: 1000;
+}
+
+/* Recent calculations empty state */
+.slds-text-color_weak {
+    font-style: italic;
+}
+
+/* Tab content padding */
+.slds-tabs__content {
+    padding: 0;
+}
+
+/* Card enhancements */
+.slds-card {
+    box-shadow: var(--slds-g-shadow-2);
+    border: 1px solid var(--slds-g-color-border-base);
+}
+
+.slds-card .slds-card__header {
+    background-color: var(--slds-g-color-neutral-base-100);
+    border-bottom: 1px solid var(--slds-g-color-border-base);
+}
+
+/* Success state styling */
+.calculation-success {
+    border: 2px solid var(--slds-g-color-success-base);
+    background-color: var(--slds-g-color-success-base-10);
+    border-radius: var(--slds-g-radius-medium);
+    padding: var(--slds-g-spacing-medium);
+}
+
+/* Form section dividers */
+.slds-section.slds-is-open + .slds-section.slds-is-open {
+    border-top: 1px solid var(--slds-g-color-border-base);
+    padding-top: var(--slds-g-spacing-large);
+}
+
+/* Icon styling */
+.slds-icon-utility-clock,
+.slds-icon-utility-info {
+    opacity: 0.7;
+}
+
+/* Button group styling */
+.slds-text-align_right .slds-button + .slds-button {
+    margin-left: var(--slds-g-spacing-x-small);
+}

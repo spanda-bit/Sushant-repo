@@ -1,0 +1,26 @@
+public with sharing class IntercomStateArticleUpdate implements SideEffect {
+  @testVisible
+  private IntercomArticleSyncDataDAO intercomArticleSyncDataDAO = new IntercomArticleSyncDataDAO();
+
+  @testVisible
+  private IntercomArticleSyncData__c intercomArticleSyncData = new IntercomArticleSyncData__c();
+
+  @testVisible
+  private LogHelper logHelperInstance = new LogHelper();
+
+  public IntercomStateArticleUpdate() {
+  }
+
+  public IntercomStateArticleUpdate(IntercomArticleSyncData__c syncData) {
+    intercomArticleSyncData = syncData;
+    logHelperInstance.addLog(
+      'IntercomStateArticleUpdate',
+      'constructor',
+      'SyncData: ' + syncData
+    );
+  }
+
+  public void operate() {
+    intercomArticleSyncDataDAO.updateSyncData(intercomArticleSyncData);
+  }
+}

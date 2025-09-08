@@ -1,0 +1,12 @@
+<template>
+    <lightning-card  title={displayName} icon-name="standard:category">
+        <p class="slds-p-horizontal_small ">{description} </p>
+        <div slot="footer" if:true={displayfooter}>
+            <a class="slds-card__footer-action"  onclick={handleClick}
+                >Explore
+                <span class="slds-assistive-text">{displayName}</span>
+            </a>
+        </div>
+    </lightning-card>
+    
+</template>

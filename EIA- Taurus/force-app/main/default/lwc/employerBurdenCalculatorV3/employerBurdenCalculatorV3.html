@@ -1,0 +1,139 @@
+<template>
+    
+    <!--Loading Spinner-->
+    <template if:true={isCalculating}>
+        <div class="spinnerContainer">
+            <lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
+        </div>
+    </template>
+    
+    
+    <lightning-card title="Employer Burden Calculator" icon-name="standard:calculator">
+        <!-- Disclaimer -->
+        <div class="slds-scoped-notification slds-media slds-media_center slds-theme_info slds-m-around_medium" role="status">
+            <div class="slds-media__figure">
+                <lightning-icon icon-name="utility:info" alternative-text="Info" variant="inverse" size="x-small"></lightning-icon>
+            </div>
+            <div class="slds-media__body">
+                <p>Disclaimer: This is an internal estimate for illustrative purposes only and should not be and will not form a part of any proposal.</p>
+            </div>
+        </div>
+        <!-- START:  EMPLOYER BURDEN CALCULATOR FORM -->
+        <!-- Country Selector -->
+        <div class="slds-p-around_medium">
+            <div class="slds-grid slds-wrap slds-gutters_medium slds-m-bottom_medium">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <lightning-combobox 
+                        label="Country" 
+                        value={selectedCountry} 
+                        placeholder="Select a Country"
+                        options={countryOptions} 
+                        onchange={handleCountryChange} 
+                        required 
+                        class="slds-m-bottom_small">
+                    </lightning-combobox>
+
+                    <template if:true={selectedCountry}>
+                        <div class="slds-m-bottom_small">
+                            <p><strong>Local Currency:</strong> {localCurrency}</p>
+                        </div>
+                    </template>
+                    <!-- Employer Burden Calculation Edit Form -->
+                    <template if:true={selectedFormFields}>
+                        <!-- head -->
+                        <lightning-record-edit-form object-api-name="Employer_Burden_Calculation__c" onsubmit={handleSubmit}>
+                            <lightning-messages> </lightning-messages>
+                            <!-- sub territory combo box with customized options -->
+                            <template if:true={hasSubTerritories}>
+                                <lightning-combobox
+                                name="Sub-Territory"
+                                label="Employer Burden Sub-Territory"
+                                value={selectedSubTerritory}
+                                placeholder="Select a sub-territory"
+                                options={subTerritoryOptions}
+                                onchange={handleSubTerritoryChange}
+                                >
+                                </lightning-combobox>
+                            </template>
+                
+                            <!-- all other fields -->
+                            <div for:each={selectedFormFields} for:item="formField" key={formField.apiname}>
+                                <lightning-input-field  field-name={formField.apiName} value={formField.value}> </lightning-input-field>
+                            </div>
+                            <!-- Submit button -->
+                            <div class="slds-var-m-top_medium">
+                                <lightning-button variant="brand" type="submit" label="Calculate">
+                                </lightning-button>
+                            </div>
+                        </lightning-record-edit-form>
+                    </template>
+                </div>
+            </div>
+        </div>
+        <!-- END:  EMPLOYER BURDEN CALCULATOR FORM -->
+
+        <!-- START:  EMPLOYER BURDEN CALCULATOR OUTPUT -->
+        <!-- Resulting Calculation Components -->
+        <template if:true={generatedCalculationComponents}>
+            <!-- Totals -->
+            <div class="slds-grid slds-gutters">
+                <div class="slds-col"></div>
+                <div class="slds-col">
+                    <table class="slds-table slds-table_cell-buffer slds-table_header-hidden" aria-label=" Example headless table of Opportunities with no borders ">
+                        <thead class="slds-assistive-text">
+                            <tr class="slds-line-height_reset">
+                                <th class="" scope="col">
+                                    <div class="slds-truncate" title="Name">Name</div>
+                                </th>
+                                <th class="" scope="col">
+                                    <div class="slds-truncate" title="Value">Value</div>
+                                </th>   
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="slds-hint-parent">
+                                <th data-label="Name" scope="row">
+                                    <div class="slds-truncate" title="Total Cost">Total Cost:</div>
+                                </th>
+                                <td data-label={totalCost}>
+                                    <lightning-formatted-number value={totalCost} format-style="currency" currency-code={localCurrency}></lightning-formatted-number>
+                                </td>
+                            </tr>
+                            
+                            <tr class="slds-hint-parent">
+                                <th data-label="Name" scope="row">
+                                    <div class="slds-truncate" title="Employer Burden on top of Salary">Employer Burden on top of Salary:</div>
+                                </th>
+                                <td data-label={totalEmployerBurdenOnTopOfSalary}>
+                                    <lightning-formatted-number value={totalEmployerBurdenOnTopOfSalary} format-style="currency" currency-code={localCurrency}></lightning-formatted-number>
+                                </td>
+                            </tr>
+                            
+                            <tr class="slds-hint-parent">
+                                <th data-label="Name" scope="row">
+                                    <div class="slds-truncate" title="Total Employer Burden Percentage">Total Employer Burden Percentage:</div>
+                                </th>
+                                <td data-label={totalEmployerBurdenPercentage}>
+                                    <lightning-formatted-number value={totalEmployerBurdenPercentage} format-style="percent" maximum-fraction-digits="3"></lightning-formatted-number>
+                                </td>
+                            </tr>
+                            
+                        </tbody>
+                    </table>
+                </div>
+                <div class="slds-col"></div>
+            </div>
+            
+            <!-- Components -->
+            <lightning-datatable
+            key-field="id"
+            data={generatedCalculationComponents}
+            columns={columns}
+            hide-checkbox-column="true">
+        </lightning-datatable>
+        </template>
+        <!-- END:  EMPLOYER BURDEN CALCULATOR OUTPUT -->
+    </lightning-card>
+
+
+</template>

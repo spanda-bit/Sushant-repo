@@ -1,0 +1,107 @@
+<template>
+            <div class="slds-grid slds-wrap slds-is-relative ">
+            <div style="position: fixed;z-index: 999999;top: 0;right: 0;">
+  <omnistudio-toast class="flexcard-toast-element" theme="slds" title="" message="" styletype=""> </omnistudio-toast>
+</div>
+            <div if:true={showLoader} class="slds-is-absolute vloc-loader_override" style="height: 100%; width: 100%; min-height:50px; background: transparent; z-index: 99;">
+  <div>
+   <omnistudio-spinner
+      variant="brand"
+      alternative-text="Loading content..."
+      size="medium"
+      theme="slds"
+      ></omnistudio-spinner>
+  </div>
+</div>
+            <template if:false={hasPermission}>
+              You don't have required permissions to view this card.
+            </template>
+            <template if:true={hasPermission}>
+              <template if:true={hasRecords}>
+                        <template for:each={_records} for:item="record" for:index="rindex">
+                            <omnistudio-flex-card-state if:true={record}  key={record._flex.uniqueKey} data-recordid={record.Id} record={record} data-statue="true"  data-index="0" data-rindex={rindex} class="cf-vlocity-state-0 cf-vlocity-state slds-size_12-of-12"  tracking-obj={_childCardTrackingObj} >
+      <div if:true={cardLoaded} class="slds-grid slds-wrap slds-card slds-p-around_x-small slds-m-bottom_x-small" style="">
+          <div data-style-id="state0element0" class="slds-col   slds-p-around_x-small slds-size_12-of-12 " data-rindex={rindex} style="" >
+    <omnistudio-block data-style-id="state0element0_child"  card={card}  record={record}  label="Open Opportunities"  collapsible="true"  collapsed-by-default="true"  theme="slds"  ><div class="slds-grid slds-wrap">
+          <div data-style-id="state0element0block_element0" class="slds-col   slds-size_12-of-12  " data-rindex={rindex} style="background-color:#E2FFFF;      
+    border-radius:10px;     " ><omnistudio-output-field data-style-id="state0element0block_element0_child"   card={card}  record={record}  merge-field="%3Cdiv%3E&nbsp;%3C/div%3E%0A%3Cdiv%20class=%22slds-text-align_center%22%3E%3Cem%3EThere%20aren't%20open%20opportunities%20assigned%20to%20this%20account%3C/em%3E%3C/div%3E%0A%3Cdiv%20class=%22slds-text-align_center%22%3E&nbsp;%3C/div%3E"  theme="slds"  ></omnistudio-output-field>
+      </div>
+        </div></omnistudio-block>
+    </div>
+        </div>
+      </omnistudio-flex-card-state><omnistudio-flex-card-state if:true={record}  key={record._flex.uniqueKey} data-recordid={record.Id} record={record} data-statue="true"  data-index="1" data-rindex={rindex} class="cf-vlocity-state-1 cf-vlocity-state slds-size_12-of-12"  tracking-obj={_childCardTrackingObj} >
+      <div if:true={cardLoaded} class="slds-grid slds-wrap slds-card slds-p-around_x-small slds-m-bottom_x-small" style="">
+          <div data-style-id="state1element0" class="slds-col   slds-p-around_x-small slds-size_12-of-12 " data-rindex={rindex} style="" >
+    <omnistudio-block data-style-id="state1element0_child"  card={card}  record={record}  label="Open Opportunities"  collapsible="true"  collapsed-by-default="true"  theme="slds"  ><div class="slds-grid slds-wrap">
+          <div data-style-id="state1element0block_element0" class="slds-col   slds-size_12-of-12 " data-rindex={rindex} style="" ><c-cf-account360-opportunities-child data-style-id="state1element0block_element0_child"  tracking-obj={_childCardTrackingObj}  is-inside-parent={insideParent} parent-uniquekey={uniqueKey}  card-node="\{record.Opp}"  parent-record={record}  records={_records}  parent-mergefields={card}  record-id={recordId}  is-child-card-tracking-enabled="false"  object-api-name={objectApiName}  theme="slds"   onupdateparent={updateParentData}></c-cf-account360-opportunities-child>
+    </div><div data-style-id="state1element0block_element1" class="slds-col   slds-p-around_x-small slds-size_5-of-12  " data-rindex={rindex} style="" >
+    <omnistudio-block data-style-id="state1element0block_element1_child"  card={card}  record={record}  label="Block"  collapsible="false"  collapsed-by-default="false"  theme="slds"  ><div class="slds-grid slds-wrap">
+          
+        </div></omnistudio-block>
+    </div><div data-style-id="state1element0block_element2" class="slds-col   slds-p-around_x-small slds-size_1-of-12  condition-element" data-rindex={rindex} style=""  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-9","field":"varFirstGroup","operator":"==","value":"true","type":"custom","hasMergeField":false}]}' >
+    <omnistudio-block data-style-id="state1element0block_element2_child"  card={card}  record={record}  label="Block"  collapsible="false"  collapsed-by-default="false"  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-9","field":"varFirstGroup","operator":"==","value":"true","type":"custom","hasMergeField":false}]}'  theme="slds"  ><div class="slds-grid slds-wrap">
+          
+        </div></omnistudio-block>
+    </div><div data-style-id="state1element0block_element3" class="slds-col   slds-size_1-of-12  condition-element" data-rindex={rindex} style=""  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-16","field":"varFirstGroup","operator":"!=","value":"true","type":"custom","hasMergeField":false}]}' ><omnistudio-flex-action data-style-id="state1element0block_element3_child"  tracking-obj={_childCardTrackingObj}  class= "state1element0block_element3_child flexActionElement" 
+        data-action-element-class="state1element0block_element3_child" data-action-key="state1element0block_element3" onexecuteaction={performAction} data-show-spinner="false"
+        data-element-label="block0action2"   state-obj={record}  card={card}  record={record}  label="Action"  icon-name="utility:chevronleft"  action-list='\[{"stateAction":{"id":"flex-action-1692036870409","type":"DataAction","targetType":"Web Page","openUrlIn":"Current Window","Web Page":{"targetName":"/apex"},"message":"{\"type\":\"DataRaptor\",\"value\":{\"dsDelay\":\"\",\"resultVar\":\"[0]\",\"bundle\":\"account360GetOpportunitiesPagination\",\"bundleType\":\"Extract\",\"inputMap\":{\"AccountId\":\"{recordId}\",\"myOffsetValue\":\"{record.PrevOffset}\"},\"jsonMap\":\"{\\\"recordId\\\":\\\"{recordId}\\\",\\\"record.PrevOffset\\\":\\\"{record.PrevOffset}\\\"}\"},\"orderBy\":{\"name\":\"\",\"isReverse\":\"\"},\"contextVariables\":[{\"name\":\"recordId\",\"val\":\"0018L00000HObRqQAL\",\"id\":2},{\"name\":\"record.PrevOffset\",\"val\":\"0\",\"id\":4}]}"},"key":"1692036678703-3g7aaoy1e","label":"Action","draggable":false,"isOpen":true,"actionIndex":0}]'  icon-only="true"  flyout-details='\{}'  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-16","field":"varFirstGroup","operator":"!=","value":"true","type":"custom","hasMergeField":false}]}'  theme="slds"  ></omnistudio-flex-action>
+      </div><div data-style-id="state1element0block_element4" class="slds-col   slds-size_1-of-12  condition-element" data-rindex={rindex} style=""  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-23","field":"varEOF","operator":"!=","value":"true","type":"custom","hasMergeField":false}]}' ><omnistudio-flex-action data-style-id="state1element0block_element4_child"  tracking-obj={_childCardTrackingObj}  class= "state1element0block_element4_child flexActionElement" 
+        data-action-element-class="state1element0block_element4_child" data-action-key="state1element0block_element4" onexecuteaction={performAction} data-show-spinner="false"
+        data-element-label="block0action3"   state-obj={record}  card={card}  record={record}  label="Action"  icon-name="utility:chevronright"  action-list='\[{"stateAction":{"id":"flex-action-1692036709815","type":"DataAction","targetType":"Web Page","openUrlIn":"Current Window","Web Page":{"targetName":"/apex"},"message":"{\"type\":\"DataRaptor\",\"value\":{\"dsDelay\":\"\",\"resultVar\":\"[0]\",\"bundle\":\"account360GetOpportunitiesPagination\",\"bundleType\":\"Extract\",\"inputMap\":{\"AccountId\":\"{recordId}\",\"myOffsetValue\":\"{record.NextOffset}\"},\"jsonMap\":\"{\\\"recordId\\\":\\\"{recordId}\\\",\\\"record.NextOffset\\\":\\\"{record.NextOffset}\\\"}\"},\"orderBy\":{\"name\":\"\",\"isReverse\":\"\"},\"contextVariables\":[{\"name\":\"recordId\",\"val\":\"0018L00000HObRqQAL\",\"id\":2},{\"name\":\"record.NextOffset\",\"val\":\"4\",\"id\":4}]}"},"key":"1692036678703-3g7aaoy1e","label":"Action","draggable":true,"isOpen":true,"actionIndex":0}]'  icon-only="true"  flyout-details='\{}'  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-23","field":"varEOF","operator":"!=","value":"true","type":"custom","hasMergeField":false}]}'  theme="slds"  ></omnistudio-flex-action>
+      </div>
+        </div></omnistudio-block>
+    </div>
+        </div>
+      </omnistudio-flex-card-state>
+                        </template>
+                      </template>
+                      <template if:false={hasRecords}>
+                            <omnistudio-flex-card-state  record={record} data-statue="false"  data-index="0" data-rindex={rindex} class="cf-vlocity-state-0 cf-vlocity-state slds-size_12-of-12"  tracking-obj={_childCardTrackingObj} >
+      <div if:true={cardLoaded} class="slds-grid slds-wrap slds-card slds-p-around_x-small slds-m-bottom_x-small" style="">
+          <div data-style-id="state0element0" class="slds-col   slds-p-around_x-small slds-size_12-of-12 " data-rindex={rindex} style="" >
+    <omnistudio-block data-style-id="state0element0_child"  card={card}  record={record}  label="Open Opportunities"  collapsible="true"  collapsed-by-default="true"  theme="slds"  ><div class="slds-grid slds-wrap">
+          <div data-style-id="state0element0block_element0" class="slds-col   slds-size_12-of-12  " data-rindex={rindex} style="background-color:#E2FFFF;      
+    border-radius:10px;     " ><omnistudio-output-field data-style-id="state0element0block_element0_child"   card={card}  record={record}  merge-field="%3Cdiv%3E&nbsp;%3C/div%3E%0A%3Cdiv%20class=%22slds-text-align_center%22%3E%3Cem%3EThere%20aren't%20open%20opportunities%20assigned%20to%20this%20account%3C/em%3E%3C/div%3E%0A%3Cdiv%20class=%22slds-text-align_center%22%3E&nbsp;%3C/div%3E"  theme="slds"  ></omnistudio-output-field>
+      </div>
+        </div></omnistudio-block>
+    </div>
+        </div>
+      </omnistudio-flex-card-state><omnistudio-flex-card-state  record={record} data-statue="false"  data-index="1" data-rindex={rindex} class="cf-vlocity-state-1 cf-vlocity-state slds-size_12-of-12"  tracking-obj={_childCardTrackingObj} >
+      <div if:true={cardLoaded} class="slds-grid slds-wrap slds-card slds-p-around_x-small slds-m-bottom_x-small" style="">
+          <div data-style-id="state1element0" class="slds-col   slds-p-around_x-small slds-size_12-of-12 " data-rindex={rindex} style="" >
+    <omnistudio-block data-style-id="state1element0_child"  card={card}  record={record}  label="Open Opportunities"  collapsible="true"  collapsed-by-default="true"  theme="slds"  ><div class="slds-grid slds-wrap">
+          <div data-style-id="state1element0block_element0" class="slds-col   slds-size_12-of-12 " data-rindex={rindex} style="" ><c-cf-account360-opportunities-child data-style-id="state1element0block_element0_child"  tracking-obj={_childCardTrackingObj}  is-inside-parent={insideParent} parent-uniquekey={uniqueKey}  card-node="\{record.Opp}"  parent-record={record}  records={_records}  parent-mergefields={card}  record-id={recordId}  is-child-card-tracking-enabled="false"  object-api-name={objectApiName}  theme="slds"   onupdateparent={updateParentData}></c-cf-account360-opportunities-child>
+    </div><div data-style-id="state1element0block_element1" class="slds-col   slds-p-around_x-small slds-size_5-of-12  " data-rindex={rindex} style="" >
+    <omnistudio-block data-style-id="state1element0block_element1_child"  card={card}  record={record}  label="Block"  collapsible="false"  collapsed-by-default="false"  theme="slds"  ><div class="slds-grid slds-wrap">
+          
+        </div></omnistudio-block>
+    </div><div data-style-id="state1element0block_element2" class="slds-col   slds-p-around_x-small slds-size_1-of-12  condition-element" data-rindex={rindex} style=""  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-9","field":"varFirstGroup","operator":"==","value":"true","type":"custom","hasMergeField":false}]}' >
+    <omnistudio-block data-style-id="state1element0block_element2_child"  card={card}  record={record}  label="Block"  collapsible="false"  collapsed-by-default="false"  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-9","field":"varFirstGroup","operator":"==","value":"true","type":"custom","hasMergeField":false}]}'  theme="slds"  ><div class="slds-grid slds-wrap">
+          
+        </div></omnistudio-block>
+    </div><div data-style-id="state1element0block_element3" class="slds-col   slds-size_1-of-12  condition-element" data-rindex={rindex} style=""  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-16","field":"varFirstGroup","operator":"!=","value":"true","type":"custom","hasMergeField":false}]}' ><omnistudio-flex-action data-style-id="state1element0block_element3_child"  tracking-obj={_childCardTrackingObj}  class= "state1element0block_element3_child flexActionElement" 
+        data-action-element-class="state1element0block_element3_child" data-action-key="state1element0block_element3" onexecuteaction={performAction} data-show-spinner="false"
+        data-element-label="block0action2"   state-obj={record}  card={card}  record={record}  label="Action"  icon-name="utility:chevronleft"  action-list='\[{"stateAction":{"id":"flex-action-1692036870409","type":"DataAction","targetType":"Web Page","openUrlIn":"Current Window","Web Page":{"targetName":"/apex"},"message":"{\"type\":\"DataRaptor\",\"value\":{\"dsDelay\":\"\",\"resultVar\":\"[0]\",\"bundle\":\"account360GetOpportunitiesPagination\",\"bundleType\":\"Extract\",\"inputMap\":{\"AccountId\":\"{recordId}\",\"myOffsetValue\":\"{record.PrevOffset}\"},\"jsonMap\":\"{\\\"recordId\\\":\\\"{recordId}\\\",\\\"record.PrevOffset\\\":\\\"{record.PrevOffset}\\\"}\"},\"orderBy\":{\"name\":\"\",\"isReverse\":\"\"},\"contextVariables\":[{\"name\":\"recordId\",\"val\":\"0018L00000HObRqQAL\",\"id\":2},{\"name\":\"record.PrevOffset\",\"val\":\"0\",\"id\":4}]}"},"key":"1692036678703-3g7aaoy1e","label":"Action","draggable":false,"isOpen":true,"actionIndex":0}]'  icon-only="true"  flyout-details='\{}'  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-16","field":"varFirstGroup","operator":"!=","value":"true","type":"custom","hasMergeField":false}]}'  theme="slds"  ></omnistudio-flex-action>
+      </div><div data-style-id="state1element0block_element4" class="slds-col   slds-size_1-of-12  condition-element" data-rindex={rindex} style=""  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-23","field":"varEOF","operator":"!=","value":"true","type":"custom","hasMergeField":false}]}' ><omnistudio-flex-action data-style-id="state1element0block_element4_child"  tracking-obj={_childCardTrackingObj}  class= "state1element0block_element4_child flexActionElement" 
+        data-action-element-class="state1element0block_element4_child" data-action-key="state1element0block_element4" onexecuteaction={performAction} data-show-spinner="false"
+        data-element-label="block0action3"   state-obj={record}  card={card}  record={record}  label="Action"  icon-name="utility:chevronright"  action-list='\[{"stateAction":{"id":"flex-action-1692036709815","type":"DataAction","targetType":"Web Page","openUrlIn":"Current Window","Web Page":{"targetName":"/apex"},"message":"{\"type\":\"DataRaptor\",\"value\":{\"dsDelay\":\"\",\"resultVar\":\"[0]\",\"bundle\":\"account360GetOpportunitiesPagination\",\"bundleType\":\"Extract\",\"inputMap\":{\"AccountId\":\"{recordId}\",\"myOffsetValue\":\"{record.NextOffset}\"},\"jsonMap\":\"{\\\"recordId\\\":\\\"{recordId}\\\",\\\"record.NextOffset\\\":\\\"{record.NextOffset}\\\"}\"},\"orderBy\":{\"name\":\"\",\"isReverse\":\"\"},\"contextVariables\":[{\"name\":\"recordId\",\"val\":\"0018L00000HObRqQAL\",\"id\":2},{\"name\":\"record.NextOffset\",\"val\":\"4\",\"id\":4}]}"},"key":"1692036678703-3g7aaoy1e","label":"Action","draggable":true,"isOpen":true,"actionIndex":0}]'  icon-only="true"  flyout-details='\{}'  data-conditions='\{"id":"state-condition-object","isParent":true,"group":[{"id":"state-new-condition-23","field":"varEOF","operator":"!=","value":"true","type":"custom","hasMergeField":false}]}'  theme="slds"  ></omnistudio-flex-action>
+      </div>
+        </div></omnistudio-block>
+    </div>
+        </div>
+      </omnistudio-flex-card-state>
+                      </template>
+            </template>
+            <template if:true={hasError}>
+            {error}
+            </template>
+            
+      <omnistudio-action action-wrapperclass="slds-hide" re-render-flyout class="action-trigger slds-col" onupdateos={updateOmniscript} onselectcards={updateSelectedCards} onsetvalue={updateAction} onfireactionevent={actionEvtHandler}>
+      
+      </omnistudio-action>
+  
+            <omnistudio-action class="execute-action" re-render-flyout action-wrapperclass="slds-hide" onupdateos={updateOmniscript} onselectcards={updateSelectedCards} onsetvalue={updateAction} onfireactionevent={actionEvtHandler}>
+            
+            </omnistudio-action>
+            </div>
+          </template>

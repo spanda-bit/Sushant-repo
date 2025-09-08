@@ -1,0 +1,7 @@
+<aura:documentation>
+  <aura:description>Documentation</aura:description>
+  <aura:example name="ExampleName" ref="exampleComponentName" label="Label">
+    Custom component that allows Knowledge Article publication to fire custom
+    Apex code
+  </aura:example>
+</aura:documentation>

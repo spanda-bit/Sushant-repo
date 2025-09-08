@@ -1,0 +1,14 @@
+<template>
+    <lightning-card  title="Reports, Tools and Matrix" icon-name="standard:category">
+       
+            <div if:true={isShowTable}>
+                <lightning-datatable
+                        key-field="id"
+                        data={dataRec}
+                        hide-checkbox-column="true"
+                        columns={columnsRec}>
+                </lightning-datatable>
+            </div>
+      
+    </lightning-card>
+</template>

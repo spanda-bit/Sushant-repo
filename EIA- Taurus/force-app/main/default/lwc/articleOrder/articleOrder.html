@@ -1,0 +1,145 @@
+<template>
+  <template if:true={show}>
+    <lightning-card title="Article Order">
+      <template if:true={loading}>
+        <div class="spinnerWrapper">
+          <lightning-spinner
+            alternative-text="Loading"
+            size="large"
+            variant="brand"
+          ></lightning-spinner>
+        </div>
+      </template>
+      <template if:false={loading}>
+        <div class="slds-p-bottom_xx-large">
+          <template if:true={changesDetected}>
+            <lightning-button
+              label="Save Positions"
+              title="Save Positions"
+              onclick={handleSaveClick}
+              class="sync_button"
+            >
+            </lightning-button>
+          </template>
+
+          <div
+            class="slds-text-body_regular slds-m-bottom_large slds-m-left_medium slds-m-right_medium slds-m-top_large"
+          >
+            Drag and drop the articles to rearrange and change the position
+            within a category, then click on "Save Positions" to sync to Help
+            Centers
+            <div
+              class="banner-message-container info-banner slds-var-m-top_small"
+            >
+              <lightning-icon
+                icon-name="utility:info_alt"
+                alternative-text="Info"
+                size="xx-small"
+                title="xx-small size"
+                class="slds-current-color slds-var-m-right_small info-icon"
+              ></lightning-icon>
+              It is not possible to change Article Order in Intercom from
+              Salesforce. Changes to the Article Order must be made from the
+              Intercom Admin panel
+            </div>
+          </div>
+
+          <template for:each={articlesByCategoryAndSection} for:item="category">
+            <div
+              data-id="category"
+              key={category.categoryLabel}
+              class="slds-m-bottom_medium"
+            >
+              <p class="slds-m-left_medium">
+                <b data-id="category-label">{category.categoryLabel}</b>
+              </p>
+              <lightning-accordion
+                allow-multiple-sections-open
+                class="slds-p-horizontal_medium accordion-style"
+              >
+                <template
+                  for:each={category.articlesBySection}
+                  for:item="section"
+                >
+                  <lightning-accordion-section
+                    data-id="section"
+                    key={section.sectionLabel}
+                    label={section.sectionLabel}
+                  >
+                    <template if:true={section.existsPromoted}>
+                      <div class="sortable promoted">
+                        <template
+                          for:each={section.promotedArticles}
+                          for:item="article"
+                        >
+                          <div
+                            data-id="article"
+                            key={article.id}
+                            class="slds-box custom-box slds-box_x-small slds-m-bottom_x-small"
+                            data-articleid={article.id}
+                          >
+                            <lightning-icon
+                              size="small"
+                              icon-name="standard:article"
+                              class="slds-float_left slds-m-right_large"
+                            ></lightning-icon>
+                            <div class="slds-float_left">
+                              <b data-id="article-title">{article.title}</b>
+                            </div>
+                            <lightning-helptext
+                              if:true={article.promoted}
+                              data-id="article-promoted"
+                              icon-name="utility:favorite"
+                              content="Promoted"
+                              class="slds-float_right slds-m-right_xx-small promotedstar"
+                            ></lightning-helptext>
+                          </div>
+                        </template>
+                      </div>
+
+                      <hr
+                        class="slds-m-top_small slds-m-bottom_small promoted-separator"
+                      />
+                    </template>
+                    <template if:true={section.existsUnpromoted}>
+                      <div class="sortable unpromoted">
+                        <template
+                          for:each={section.unpromotedArticles}
+                          for:item="article"
+                        >
+                          <div
+                            data-id="article"
+                            key={article.id}
+                            class="slds-box custom-box slds-box_x-small slds-m-bottom_x-small"
+                            data-articleid={article.id}
+                          >
+                            <lightning-icon
+                              size="small"
+                              icon-name="standard:article"
+                              class="slds-float_left slds-m-right_large"
+                            ></lightning-icon>
+                            <div class="slds-float_left">
+                              <b data-id="article-title">{article.title}</b>
+                            </div>
+                          </div>
+                        </template>
+                      </div>
+                    </template>
+                  </lightning-accordion-section>
+                </template>
+              </lightning-accordion>
+            </div>
+          </template>
+          <template if:true={changesDetected}>
+            <lightning-button
+              label="Save Positions"
+              title="Save Positions"
+              onclick={handleSaveClick}
+              class="slds-is-absolute position_button"
+            ></lightning-button>
+          </template>
+        </div>
+      </template>
+    </lightning-card>
+  </template>
+</template>

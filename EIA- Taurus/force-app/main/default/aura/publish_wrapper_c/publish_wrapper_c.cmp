@@ -1,0 +1,5 @@
+<aura:component
+  implements="force:lightningQuickActionWithoutHeader,force:hasRecordId"
+>
+  <c:publish_c recordId="{!v.recordId}" onclose="{!c.closeQA}"></c:publish_c>
+</aura:component>

@@ -1,0 +1,31 @@
+<aura:component implements="flexipage:availableForAllPageTypes,force:hasRecordId" controller="customAccountDBDetailsController" access="global">
+    
+    <aura:attribute name="recordId" type="String"/>
+    <aura:attribute name="dbRecId" type="String" default=""/>
+    
+    <aura:handler name="init" value="{!this}" action="{!c.init}"/>
+    
+    <div style="background:white">
+        <lightning:recordViewForm recordId="{!v.dbRecId}" objectApiName="__DNBoptimizer__DnBCompanyRecord__c">
+            <div class="slds-box slds-text-heading_medium">
+                D&amp;B Details
+            </div>
+            <div class="slds-grid slds-grid_align-space slds-box">
+                <div class="slds-col slds-size_6-of-12 slds-p-horizontal_medium">
+                    <lightning:outputField fieldName="DNBoptimizer__BusinessName__c" />
+                    <lightning:outputField fieldName="DNBoptimizer__HeadquarterBusinessName__c" />
+                    <lightning:outputField fieldName="DNBoptimizer__LocationType__c" />
+                    <lightning:outputField fieldName="DNBoptimizer__SalesVolumeUSDollars__c" />
+                </div>
+                
+                <div class="slds-col slds-size_6-of-12 slds-p-horizontal_medium">
+                    <lightning:outputField fieldName="DNBoptimizer__EmployeeCountTotal__c" />
+                    <lightning:outputField fieldName="DNBoptimizer__HeadquarterDUNSNumber__c" />
+                    <lightning:outputField fieldName="DNBoptimizer__SIC4Code1Description__c" />
+                    <lightning:outputField fieldName="DNBoptimizer__SmallBusinessIndicator__c" />
+                </div>
+            </div>
+        </lightning:recordViewForm>
+    </div>
+    
+</aura:component>

@@ -1,0 +1,92 @@
+<apex:component controller="CostOfComplianceTemplateController" access="global">
+    <apex:attribute name="countryId" type="String" description="This is the Id of the country record" assignTo="{!recId}" access="global" required="required" />
+    <apex:attribute name="countryName" type="String" description="This is the Name of the country record" assignTo="{!recName}" access="global" />
+    <apex:attribute name="contactId" type="String" description="This is the contact Record" assignTo="{!contactRecordId}" access="global" />
+    <apex:attribute name="NeworExpansion" type="String" description="To check request is for expension or new"  access="global" />
+
+    <apex:outputPanel id="Greeting_New" rendered="{!if(NeworExpansion=='New',true,false)}">
+        <p>
+            Thank you for requesting the compliance cost information for {!countryName} which you will find below. Please note that these costs are subject to change in the future.
+        </p>
+    </apex:outputPanel>
+	<apex:outputPanel id="Greeting_Expansion" rendered="{!if(NeworExpansion=='Expansion',true,false)}">
+        <p>
+            Thank you for adding your Professional into the G-P Platform, and please find below the compliance cost information for {!countryName}. Please note that these costs are subject to change in the future.
+        </p>
+    </apex:outputPanel>     
+    <br/>
+    <apex:outputText value="Mandatory In Country Costs for {!recName}" styleClass="bold" />
+	<br/>
+    <br/>
+    <table class="table">
+        <thead>
+            <tr>
+                <th style="width: 30%;">Item</th>
+                <th style="width: 20%;">Cost</th>
+                <th style="width: 50%;">Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <apex:repeat value="{!CountryCostMandatoryWrapper}" var="wrapper">
+                <tr>
+                    <td>{!wrapper.item}</td>
+                    <td>{!wrapper.cost}</td>
+                    <td>{!wrapper.notes}</td>
+                </tr>
+            </apex:repeat>
+        </tbody>
+    </table>
+	<br/>
+    <apex:outputPanel id="thePanel" rendered="{!if(CountryCostAddOnWrapper.size>0,true,false)}">
+    <apex:outputText value="Optional in country costs in {!recName} (based on request)" styleClass="bold" />
+
+    <br/>
+    <br/>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th style="width: 30%;">Item</th>
+                <th style="width: 20%;">Cost</th>
+                <th style="width: 50%;">Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <apex:repeat value="{!CountryCostAddOnWrapper}" var="wrapper">
+                <tr>
+                    <td>{!wrapper.item}</td>
+                    <td>{!wrapper.cost}</td>
+                    <td>{!wrapper.notes}</td>
+                </tr>
+            </apex:repeat>
+        </tbody>
+    </table>
+    </apex:outputPanel>    
+    <br/>
+    <p>
+        The Estimated Employer Burden represents an annualized average based on the professional’s compensation and certain caps being met throughout a full fiscal tax year. We provide the estimate to help with budget planning. The monthly rate will vary, and can even be at default max rate in some jurisdictions if contribution caps are not yet reached.
+        The percentage shown is the default (reasonable maximum) local rate and will be used for calculating the deposit. For more specific estimates, please consult our <a href="https://globalization-partners.zendesk.com/hc/en-us/articles/11304836708371-Employer-Burden-Cost-Calculator">Employer Burden Cost Calculator </a> in the G-P Platform.
+    </p>
+    <apex:outputPanel id="visacost" rendered="{!checkVisa}">
+        
+         <b>Disclaimer Visa Cost:</b> Additional fees may apply for any out-of-scope request during a visa application or renewal. If a visa application is cancelled or rejected, G-P may charge a cancellation fee depending on the amount of work carried out.
+            
+        
+    </apex:outputPanel>  
+    <apex:outputPanel id="Greeting_New_footer" rendered="{!if(NeworExpansion=='New',true,false)}">
+    <p>
+        When you are ready to move forward in hiring your Professional, please follow the steps as detailed within our <a href="https://globalization-partners.zendesk.com/hc/en-us/sections/360008473273-Employment-Contract-Generator">Help Center articles.</a><br/>
+    If you have any queries, please do not rely to this email and instead reach out to <a href="https://goglobal.globalization-partners.com/login?staticPageRedirect=/?openSupport=true">G-P Meridian online support.</a>, available 24/7 in the G-P Platform, and our team will be more than happy to assist. <br/>
+     </p>
+    </apex:outputPanel>
+    <apex:outputPanel id="Greeting_Expansion_footer" rendered="{!if(NeworExpansion=='Expansion',true,false)}">
+     	<p>
+            If you have any queries, please do not rely to this email and instead reach out to <a href="https://goglobal.globalization-partners.com/login?staticPageRedirect=/?openSupport=true">G-P Meridian online support.</a>, available 24/7 in the G-P Platform, and our team will be more than happy to assist.
+        </p>
+    </apex:outputPanel>
+    
+    <br/>
+Warm Regards,<br/>
+G-P<br/>
+    
+</apex:component>

@@ -1,0 +1,18 @@
+<apex:page standardController="SBQQ__Quote__c" showHeader="true">
+    <apex:includeLightning />
+   
+    <div id="LcDisplayId"/>
+    
+ <script>
+    $Lightning.use("c:quoteTierCreationApp", function() {
+    $Lightning.createComponent("c:quoteTierCreationComp",
+    { 
+        QuoteId:'{!$CurrentPage.parameters.id}'
+ 	},
+   "LcDisplayId",
+    function(component) {
+        //component.set("v.recordId",'{!$CurrentPage.parameters.id}');
+    });
+ });
+ </script>
+</apex:page>

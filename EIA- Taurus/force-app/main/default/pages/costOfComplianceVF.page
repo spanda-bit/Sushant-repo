@@ -1,0 +1,37 @@
+<!--EIA-2921 Add Cost of Compliance details to Auto-created Task-->
+<apex:page controller="CostOfComplianceVFController" renderAs="PDF" applyBodyTag="false" showHeader="false">
+    <head>
+        <style type="text/css">
+            .table {
+            width: 100%;
+            border-collapse: collapse;
+            }
+            
+            .table th,
+            .table td {
+            text-align: left;
+            border: 1px solid black;
+            padding: 8px;
+            }
+            
+            .bold {
+            font-weight: bold;
+            }
+            
+            div{
+            color: white;
+            }
+        </style>
+    </head>
+    <body>
+        <div >
+            {!countryId}
+            {!countryName}
+            {!contactId}
+            {!parameter}
+        </div>
+        <apex:image id="theImage" value="https://globalizationpartners--gpuat.sandbox.file.force.com/servlet/servlet.ImageServer?id=0155900000019WH&oid=00D590000000MxR" width="300" height="100" alt="golbalization_partner_logo"/><br/><br/>
+        <c:costOfComplianceVC countryId="{!countryId}" countryName="{!countryName}" contactId="{!contactId}" NeworExpansion="{!parameter}"></c:costOfComplianceVC>
+    </body>
+    
+</apex:page>

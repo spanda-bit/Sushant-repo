@@ -1,0 +1,12 @@
+<template>
+    
+   <lightning-card>
+    <div class="slds-text-align_center slds-text-title_bold">{label.segmentTitle}</div>
+    <lightning-button variant="Neutral" label="Change Segment" title="Call Screen Flow" onclick={handleClick} class="slds-p-around_small slds-align_absolute-center"></lightning-button>
+    <lightning-flow if:true={renderFlow}
+    flow-api-name="Calculate_Additional_Segment_Points"
+    flow-input-variables={flowInputVaraibles}
+    onstatuschange={handleFlowStatusChange}>
+</lightning-flow>
+</lightning-card>
+</template>

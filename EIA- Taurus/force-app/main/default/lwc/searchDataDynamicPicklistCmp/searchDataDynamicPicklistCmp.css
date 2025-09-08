@@ -1,0 +1,6 @@
+body{
+    width: 250px;
+}
+.custom-slds-input{
+    padding-right: 25px !important;
+}

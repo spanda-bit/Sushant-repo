@@ -1,0 +1,59 @@
+.custom-box {
+  overflow: hidden;
+}
+
+.ghost {
+  opacity: 0.4;
+}
+
+.chosen {
+  color: #fff;
+  background-color: #b0c4df;
+}
+
+.custom_title {
+  margin-top: -10px;
+}
+
+.position_button {
+  right: 15px;
+}
+
+.accordion-style {
+  margin-top: 3px;
+  --sds-c-accordion-heading-font-size: 13px;
+  --sds-c-accordion-section-spacing-block-start: 6px;
+  --sds-c-accordion-section-spacing-block-end: 6px;
+  --sds-c-accordion-section-spacing-inline-start: 0px;
+}
+
+.promoted-separator {
+  border-top: none;
+  border-right: none;
+  border-left: none;
+  border-bottom: 1.5px dashed #c1bdbb;
+}
+
+.spinnerWrapper {
+  height: 90px;
+}
+
+.sync_button {
+  right: 15px;
+  position: absolute;
+  top: 10px;
+}
+
+.banner-message-container {
+  border-radius: 4px;
+  display: flex;
+  padding: 6px 16px;
+  align-items: baseline;
+}
+.info-banner {
+  background-color: rgb(229, 246, 253);
+  color: rgb(1, 67, 97);
+}
+.info-icon {
+  color: #03a9f4;
+}

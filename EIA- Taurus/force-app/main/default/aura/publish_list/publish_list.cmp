@@ -1,0 +1,12 @@
+<aura:component implements="lightning:isUrlAddressable">
+  <aura:attribute name="listofArticles" type="List" />
+  <aura:handler
+    name="init"
+    value="{!this}"
+    action="{!c.onPageReferenceChange}"
+  />
+
+  <aura:handler name="change" value="{!v.pageReference}" action="{!c.reInit}" />
+
+  <c:massPublish articleIds="{!v.listofArticles}"></c:massPublish>
+</aura:component>

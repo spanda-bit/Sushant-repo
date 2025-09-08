@@ -1,0 +1,98 @@
+<aura:component implements="flexipage:availableForAllPageTypes,force:hasRecordId" controller="LessonlyResourcesController" access="global">
+    
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    
+    <aura:attribute name="recordId" type="Id" />
+    <aura:attribute name="resources" type="List" default="[]"/>
+    <aura:attribute name="flag" type="boolean" default="true"/>
+    <aura:attribute name="isDraft" type="boolean" default="true"/>
+    <aura:attribute name="inputTitle" type="string" default=""/>
+    <aura:attribute name="inputURL" type="string" default=""/>
+
+    
+    <aura:renderIf isTrue="{!v.resources != null}">
+        <table class="slds-table slds-table--bordered slds-max-medium-table--stacked-horizontal slds-table_col-bordered">
+            <colgroup>
+                <col span="1" style="width: 10%;border: 1px solid black;"/>
+                <col span="1" style="width: 20%;border: 1px solid black;"/>
+                <col span="1" style="width: 70%;border: 1px solid black;"/>
+            </colgroup>
+                        
+            <thead>
+                <tr class="slds-text-heading--small"> 
+                    <th scope="col"><span class="slds-truncate">Actions</span></th>
+                    <th scope="col"><span class="slds-truncate">Title</span></th>
+                    <th scope="col"><span class="slds-truncate">URL</span></th>
+                </tr>
+            </thead>
+            
+            <tbody>
+                <aura:iteration items="{!v.resources}" var="item" indexVar="index">
+                    <tr>
+                        <td data-row-index="{!index}"><lightning:button variant="base" label="Delete" onclick="{!c.deleteRecord}"/></td>
+                        <td>{!item.title}</td>
+                        <td>{!item.url}</td>
+                    </tr>
+                </aura:iteration>
+                
+                <aura:renderIf isTrue="{!v.isDraft}">
+                    <aura:renderIf isTrue="{!v.flag}">
+                        <tr>
+                            <td><lightning:button variant="base" label="Add" onclick="{!c.addRecord}"/></td>
+                        </tr>
+                        
+                        <aura:set attribute="else">
+                            <tr>
+                                <td><lightning:button variant="base" label="Save" onclick="{!c.saveRecord}"/> | <lightning:button variant="base" label="Cancel" onclick="{!c.cancelChange}"/></td>
+                                <td><lightning:input value="{!v.inputTitle}" placeholder="Title"/></td>
+                                <td><lightning:input value="{!v.inputURL}" placeholder="URL"/></td>
+                            </tr>
+                        </aura:set>
+                    </aura:renderIf>
+                </aura:renderIf>
+                
+            </tbody>
+        </table>
+        <aura:set attribute="else">
+            <table class="slds-table slds-table--bordered slds-max-medium-table--stacked-horizontal slds-table_col-bordered">
+            <colgroup>
+                <col span="1" style="width: 10%;border: 1px solid black;"/>
+                <col span="1" style="width: 20%;border: 1px solid black;"/>
+                <col span="1" style="width: 70%;border: 1px solid black;"/>
+            </colgroup>
+                        
+            <thead>          
+                <tr class="slds-text-heading--small"> 
+                    <th scope="col"><span class="slds-truncate">Actions</span></th>
+                    <th scope="col"><span class="slds-truncate">Title</span></th>
+                    <th scope="col"><span class="slds-truncate">URL</span></th>
+                </tr>
+            </thead>
+            
+            <tbody>
+                <tr>
+                    <td colspan="3"><h1>No resources available</h1></td>
+                </tr>
+                <aura:renderIf isTrue="{!v.isDraft}">
+                    <aura:renderIf isTrue="{!v.flag}">
+                        <tr>
+                            <td><lightning:button variant="base" label="Add" onclick="{!c.addRecord}"/></td>
+                        </tr>
+                        
+                        <aura:set attribute="else">
+                            <tr>
+                                <td><lightning:button variant="base" label="Save" onclick="{!c.saveRecord}"/> | <lightning:button variant="base" label="Cancel" onclick="{!c.cancelChange}"/></td>
+                                <td><lightning:input value="{!v.inputTitle}" placeholder="Title"/></td>
+                                <td><lightning:input value="{!v.inputURL}" placeholder="URL"/></td>
+                            </tr>
+                        </aura:set>
+                    </aura:renderIf>
+                </aura:renderIf>
+                
+                </tbody>
+        </table>
+        </aura:set>
+        
+    </aura:renderIf>
+    
+</aura:component>

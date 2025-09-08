@@ -1,0 +1,393 @@
+<template>
+    <lightning-card>
+        <div class="slds-grid slds-gutters">
+            <!-- Main Content Area -->
+            <div class="slds-col slds-size_3-of-4">
+                <!-- Tabs for Input/Output sections -->
+                <lightning-tabset active-tab-value={activeTab}>
+                    <lightning-tab label="Required Details" value="input" icon-name="utility:form">
+                        <!-- Input Section -->
+                        <div class="slds-p-around_medium">
+                            <!-- Header Section -->
+                            <div class="slds-section slds-is-open">
+                                <h3 class="slds-section__title">
+                                    <span class="slds-text-heading_medium">Quote Information</span>
+                                </h3>
+                                <div class="slds-section__content">
+                                    <div class="slds-grid slds-wrap slds-gutters">
+                                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                                            <lightning-input 
+                                                label="Quote Nickname" 
+                                                type="text" 
+                                                value={quoteNickname}
+                                                onchange={handleHeaderInputChange} 
+                                                data-field="quoteNickname"
+                                                required>
+                                            </lightning-input>
+                                        </div>
+                                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                                            <lightning-input 
+                                                label="VForce Id" 
+                                                type="text" 
+                                                value={vforceId}
+                                                onchange={handleHeaderInputChange} 
+                                                data-field="vforceId">
+                                            </lightning-input>
+                                        </div>
+                                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                                            <lightning-input 
+                                                label="Customer Name" 
+                                                type="text" 
+                                                value={customerName}
+                                                onchange={handleHeaderInputChange} 
+                                                data-field="customerName"
+                                                required>
+                                            </lightning-input>
+                                        </div>
+                                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                                            <lightning-input 
+                                                label="Deposit (in months)" 
+                                                type="number" 
+                                                value={depositMonths}
+                                                onchange={handleHeaderInputChange} 
+                                                data-field="depositMonths"
+                                                min="0">
+                                            </lightning-input>
+                                        </div>
+                                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                                            <lightning-combobox
+                                                label="Customer Country"
+                                                value={customerCountry}
+                                                options={countryOptions}
+                                                onchange={handleCustomerCountryChange}
+                                                data-field="customerCountry"
+                                                required>
+                                            </lightning-combobox>
+                                        </div>
+                                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                                            <lightning-combobox
+                                                label="Currency"
+                                                value={billingCurrency}
+                                                options={currencyOptions}
+                                                onchange={handleHeaderInputChange}
+                                                data-field="billingCurrency"
+                                                required
+                                                disabled={isCurrencyDisabled}>
+                                            </lightning-combobox>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Fee Section -->
+                            <div class="slds-section slds-is-open slds-m-top_large">
+                                <h3 class="slds-section__title">
+                                    <span class="slds-text-heading_medium">Fee Information</span>
+                                </h3>
+                                <div class="slds-section__content">
+                                    <div class="slds-grid slds-wrap slds-gutters">
+                                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                                            <lightning-input 
+                                                label="Management Fee"
+                                                type="number" 
+                                                value={managementFee}
+                                                onchange={handleFeeChange} 
+                                                data-field="managementFee"
+                                                formatter="currency"
+                                                step="1"
+                                                disabled={areFeeFieldsDisabled}>
+                                            </lightning-input>
+                                            <template if:true={managementFeeError}>
+                                                <div class="slds-text-color_error">{managementFeeError}</div>
+                                            </template>
+                                        </div>
+                                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                                            <lightning-input 
+                                                label="One-Time Setup Fee"
+                                                type="number" 
+                                                value={oneTimeSetupFee}
+                                                onchange={handleFeeChange} 
+                                                data-field="oneTimeSetupFee"
+                                                formatter="currency"
+                                                step="1"
+                                                disabled={areFeeFieldsDisabled}>
+                                            </lightning-input>
+                                            <template if:true={oneTimeSetupFeeError}>
+                                                <div class="slds-text-color_error">{oneTimeSetupFeeError}</div>
+                                            </template>
+                                        </div>
+                                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                                            <lightning-input 
+                                                label="Transition Fee"
+                                                type="number" 
+                                                value={transitionFee}
+                                                onchange={handleFeeChange} 
+                                                data-field="transitionFee"
+                                                formatter="currency"
+                                                step="1"
+                                                disabled={areFeeFieldsDisabled}>
+                                            </lightning-input>
+                                            <template if:true={transitionFeeError}>
+                                                <div class="slds-text-color_error">{transitionFeeError}</div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Professional Details Section -->
+                            <div class="slds-section slds-is-open slds-m-top_large">
+                                <h3 class="slds-section__title">
+                                    <span class="slds-text-heading_medium">Professional Details</span>
+                                </h3>
+                                <div class="slds-section__content">
+                                    <template for:each={numberedQuoteRows} for:item="row">
+                                        <div key={row.id} class="slds-box slds-m-bottom_medium slds-border_left">
+                                            <div class="slds-grid slds-wrap slds-gutters">
+                                                <div class="slds-col slds-size_1-of-1 slds-p-bottom_small">
+                                                    <span class="slds-text-heading_small" style="font-weight: bold;">
+                                                        Worker #{row.rowNumber}
+                                                    </span>
+                                                </div>
+                                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4">
+                                                    <lightning-combobox 
+                                                        label="Country" 
+                                                        value={row.country}
+                                                        options={professionalCountryOptions}
+                                                        onchange={handleRowInputChange} 
+                                                        data-id={row.id} 
+                                                        data-field="country"
+                                                        required>
+                                                    </lightning-combobox>
+                                                </div>
+                                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4">
+                                                    <lightning-input 
+                                                        type="number" 
+                                                        label="Quantity" 
+                                                        value={row.quantity}
+                                                        onchange={handleRowInputChange} 
+                                                        data-id={row.id} 
+                                                        data-field="quantity" 
+                                                        min="1"
+                                                        step="1" 
+                                                        required>
+                                                    </lightning-input>
+                                                </div>
+                                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4">
+                                                    <lightning-input 
+                                                        type="number" 
+                                                        label="Annual Base Salary"
+                                                        value={row.annualBaseSalary} 
+                                                        formatter="currency" 
+                                                        step="0.01"
+                                                        onchange={handleRowInputChange} 
+                                                        data-id={row.id} 
+                                                        data-field="annualBaseSalary"
+                                                        required>
+                                                    </lightning-input>
+                                                </div>
+                                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4">
+                                                    <lightning-input 
+                                                        type="number" 
+                                                        label="Annual Variable Salary"
+                                                        value={row.annualVariableSalary}
+                                                        formatter="currency" 
+                                                        step="0.01" 
+                                                        onchange={handleRowInputChange}
+                                                        data-id={row.id} 
+                                                        data-field="annualVariableSalary">
+                                                    </lightning-input>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </template>
+                                    
+                                    <div class="slds-m-top_medium slds-text-align_right">
+                                        <lightning-button-icon
+                                            icon-name="utility:delete" 
+                                            alternative-text="Delete Last Row" 
+                                            title="Delete Last Row"
+                                            onclick={deleteLastRow} 
+                                            disabled={isDeleteButtonDisabled} 
+                                            size="large"
+                                            class="slds-m-right_small">
+                                        </lightning-button-icon>
+                                        <template if:true={canAddRow}>
+                                            <lightning-button-icon 
+                                                icon-name="utility:add" 
+                                                alternative-text="Add Row" 
+                                                title="Add Row"
+                                                onclick={addRow} 
+                                                size="large">
+                                            </lightning-button-icon>
+                                        </template>
+                                        <template if:false={canAddRow}>
+                                            <span class="slds-text-color_weak slds-text-body_small">
+                                                Maximum 20 rows reached.
+                                            </span>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="slds-m-top_large slds-text-align_right">
+                                <lightning-button 
+                                    variant="brand" 
+                                    label={calculateButtonLabel}
+                                    onclick={handleClickCalculate}
+                                    disabled={isCalculateDisabled}>
+                                </lightning-button>
+                            </div>
+                        </div>
+                    </lightning-tab>
+
+                    <lightning-tab label="Calculation Results" value="output" icon-name="utility:chart">
+                        <template if:true={isAfterCalculation}>
+                            <div class="slds-p-around_medium">
+                                <!-- Output Section - To be detailed in another ticket -->
+                                <div class="slds-box slds-theme_shade">
+                                    <h3 class="slds-text-heading_medium slds-m-bottom_medium">Quote Summary</h3>
+                                    <template if:true={calculationResults}>
+                                        <div class="slds-grid slds-wrap slds-gutters">
+                                            <div class="slds-col slds-size_1-of-1">
+                                                <div class="slds-text-heading_small slds-m-bottom_small">Quote Details</div>
+                                                <dl class="slds-dl_horizontal">
+                                                    <dt class="slds-dl_horizontal__label">
+                                                        <span class="slds-truncate">Quote ID:</span>
+                                                    </dt>
+                                                    <dd class="slds-dl_horizontal__detail">
+                                                        <span class="slds-truncate">{calculationResults.quoteId}</span>
+                                                    </dd>
+                                                    <dt class="slds-dl_horizontal__label">
+                                                        <span class="slds-truncate">Status:</span>
+                                                    </dt>
+                                                    <dd class="slds-dl_horizontal__detail">
+                                                        <span class="slds-truncate">{calculationResults.status}</span>
+                                                    </dd>
+                                                    <dt class="slds-dl_horizontal__label">
+                                                        <span class="slds-truncate">Calculated Date:</span>
+                                                    </dt>
+                                                    <dd class="slds-dl_horizontal__detail">
+                                                        <span class="slds-truncate">{calculationResults.createdDate}</span>
+                                                    </dd>
+                                                </dl>
+                                            </div>
+                                            
+                                            <div class="slds-col slds-size_1-of-1 slds-m-top_medium">
+                                                <div class="slds-text-heading_small slds-m-bottom_small">Cost Breakdown</div>
+                                                <dl class="slds-dl_horizontal">
+                                                    <dt class="slds-dl_horizontal__label">
+                                                        <span class="slds-truncate">Total G-P Fees:</span>
+                                                    </dt>
+                                                    <dd class="slds-dl_horizontal__detail">
+                                                        <span class="slds-truncate">
+                                                            <lightning-formatted-number value={calculationResults.totalGPFees} format-style="currency" currency-code={billingCurrency}></lightning-formatted-number>
+                                                        </span>
+                                                    </dd>
+                                                    <dt class="slds-dl_horizontal__label">
+                                                        <span class="slds-truncate">Total Professional Salary:</span>
+                                                    </dt>
+                                                    <dd class="slds-dl_horizontal__detail">
+                                                        <span class="slds-truncate">
+                                                            <lightning-formatted-number value={calculationResults.totalProfessionalSalary} format-style="currency" currency-code={billingCurrency}></lightning-formatted-number>
+                                                        </span>
+                                                    </dd>
+                                                    <dt class="slds-dl_horizontal__label">
+                                                        <span class="slds-truncate">Total Compliant Employment:</span>
+                                                    </dt>
+                                                    <dd class="slds-dl_horizontal__detail">
+                                                        <span class="slds-truncate">
+                                                            <lightning-formatted-number value={calculationResults.totalCompliantEmployment} format-style="currency" currency-code={billingCurrency}></lightning-formatted-number>
+                                                        </span>
+                                                    </dd>
+                                                    <dt class="slds-dl_horizontal__label">
+                                                        <span class="slds-truncate">Total Monthly Costs:</span>
+                                                    </dt>
+                                                    <dd class="slds-dl_horizontal__detail">
+                                                        <span class="slds-truncate">
+                                                            <lightning-formatted-number value={calculationResults.totalMonthlyCosts} format-style="currency" currency-code={billingCurrency}></lightning-formatted-number>
+                                                        </span>
+                                                    </dd>
+                                                    <dt class="slds-dl_horizontal__label">
+                                                        <span class="slds-truncate"><strong>Total Annual Costs:</strong></span>
+                                                    </dt>
+                                                    <dd class="slds-dl_horizontal__detail">
+                                                        <span class="slds-truncate">
+                                                            <strong><lightning-formatted-number value={calculationResults.totalAnnualCosts} format-style="currency" currency-code={billingCurrency}></lightning-formatted-number></strong>
+                                                        </span>
+                                                    </dd>
+                                                </dl>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                        <template if:false={isAfterCalculation}>
+                            <div class="slds-p-around_large slds-text-align_center">
+                                <lightning-icon icon-name="utility:info" size="large"></lightning-icon>
+                                <p class="slds-text-heading_medium slds-m-top_medium">No calculation results yet</p>
+                                <p class="slds-text-body_regular slds-m-top_small">Complete the required details and click Calculate to see results</p>
+                            </div>
+                        </template>
+                    </lightning-tab>
+                </lightning-tabset>
+            </div>
+
+            <!-- Recent Calculations Sidebar -->
+            <div class="slds-col slds-size_1-of-4">
+                <div class="slds-card">
+                    <div class="slds-card__header">
+                        <h2 class="slds-text-heading_small">Recent Calculations</h2>
+                        <lightning-button 
+                            label="Start New Calculation"
+                            onclick={handleStartNewCalculation}
+                            variant="outline-brand"
+                            class="slds-m-top_small slds-size_1-of-1">
+                        </lightning-button>
+                    </div>
+                    <div class="slds-card__body">
+                        <template if:true={hasRecentCalculations}>
+                            <ul class="slds-has-dividers_bottom-space">
+                                <template for:each={recentCalculations} for:item="calc">
+                                    <li key={calc.Id} class="slds-item">
+                                        <lightning-button
+                                            label={calc.Name}
+                                            onclick={handleRecentCalculationClick}
+                                            data-id={calc.Id}
+                                            variant="base"
+                                            class="slds-size_1-of-1 slds-text-align_left">
+                                        </lightning-button>
+                                        <p class="slds-text-body_small slds-text-color_weak">
+                                            <lightning-icon icon-name="utility:clock" size="x-small"></lightning-icon>
+                                            {calc.formattedDate}
+                                        </p>
+                                    </li>
+                                </template>
+                            </ul>
+                        </template>
+                        <template if:false={hasRecentCalculations}>
+                            <p class="slds-text-color_weak slds-p-around_medium slds-text-align_center">
+                                No recent calculations
+                            </p>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Modal -->
+        <template if:true={isLoading}>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+            <div class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <div class="slds-modal__content slds-p-around_large slds-text-align_center">
+                        <lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
+                        <p class="slds-text-heading_medium slds-m-top_large">Processing your quote...</p>
+                        <p class="slds-text-body_regular slds-m-top_small">This may take a few moments</p>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </lightning-card>
+</template>

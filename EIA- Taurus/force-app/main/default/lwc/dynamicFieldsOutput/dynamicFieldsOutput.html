@@ -1,0 +1,38 @@
+<template>
+    <lightning-card title="Dynamic Country Specific Fields">
+        <div class="slds-m-around_medium">
+            <template if:true={fieldsToDisplay.length}>
+                <template for:each={fieldsToDisplay} for:item="field">
+                    <div key={field.key} class="slds-m-bottom_medium">
+                        <lightning-combobox
+                            name={field.fieldApiName}
+                            label={field.label}
+                            value={field.value}
+                            placeholder="Choose an option"
+                            options={field.options}
+                            onchange={handleChange}
+                            data-id={field.fieldApiName} 
+                            >
+                        </lightning-combobox>
+                        <template if:true={field.value}>
+                            <p class="slds-m-top_xx-small slds-text-body_small">
+                                Selected for {field.label}: <strong>{field.value}</strong>
+                            </p>
+                        </template>
+                    </div>
+                </template>
+            </template>
+
+            <template if:false={fieldsToDisplay.length}>
+                <template if:true={error}>
+                     <p>There was an error loading the dynamic fields. Please contact support if the issue persists.</p>
+                    <p if:true={error.body} class="slds-text-color_error">Details: {error.body.message}</p>
+                    <p if:true={error.message} class="slds-text-color_error">Details: {error.message}</p>
+                </template>
+                <template if:false={error}>
+                    <p>No specific fields are configured for the selected country, or data is currently loading.</p>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>

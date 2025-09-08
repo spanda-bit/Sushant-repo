@@ -1,0 +1,39 @@
+<aura:component implements="flexipage:availableForAllPageTypes,force:appHostable,force:lightningQuickAction,force:hasRecordId"
+                controller="customKnowledgePublishController">
+	
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    
+    <aura:attribute name="recordId" type="String" />
+    <aura:attribute name="consoleNav" type="Boolean" default="false" />
+    <aura:attribute name="fields" type="String[]" default="['Title']" />
+    
+    <lightning:workspaceAPI aura:id="workspace"/>
+    
+    <aura:renderIf isTrue="{!v.consoleNav}">
+        <div class="slds-box">
+            <lightning:card title="Publish new version for article">
+                <aura:set attribute="actions">
+                    <lightning:button label="Publish" onclick="{!c.publishNewArticleConsoleNav}"/>
+                </aura:set>
+                <lightning:recordForm recordId="{!v.recordId}" 
+                                      objectApiName="Knowledge__kav"
+                                      mode="readonly"
+                                      fields="{!v.fields}" />
+            </lightning:card>
+        </div>
+        <aura:set attribute="else">
+            <div class="slds-box">
+                <lightning:card title="Publish new version for article">
+                    <aura:set attribute="actions">
+                        <lightning:button label="Publish" onclick="{!c.publishNewArticleStandardPage}"/>
+                    </aura:set>
+                    <lightning:recordForm recordId="{!v.recordId}" 
+                                          objectApiName="Knowledge__kav"
+                                          mode="readonly"
+                                          fields="{!v.fields}" />
+                </lightning:card>
+            </div>
+        </aura:set>
+    </aura:renderIf>
+    
+</aura:component>

@@ -1,0 +1,76 @@
+<template>
+  <template if:true={show}>
+    <lightning-card title="Zendesk Article Properties">
+      <template if:true={loading}>
+        <div class="spinnerWrapper">
+          <lightning-spinner alternative-text="Loading" size="large" variant="brand"></lightning-spinner>
+        </div>
+      </template>
+      <template if:false={loading}>
+        <div class="slds-p-bottom_xx-large">
+          <div
+            class="slds-text-body_regular slds-m-bottom_large slds-m-left_medium slds-m-right_medium slds-m-top_large">
+            Select in which section you would like to promote the article or enable comments for it.
+          </div>
+
+          <div class=" slds-form-element__control slds-m-left_medium slds-m-right_medium slds-m-bottom_large ">
+            <table class=" article-properties">
+              <tr>
+                <td></td>
+                <td style="text-align:center">Promoted
+                  <lightning-helptext icon-name="utility:info"
+                    content="Only one section can be promoted per parent category" style="margin-left: 4px;
+                  vertical-align: text-bottom;"></lightning-helptext>
+                </td>
+                <td style="text-align:center">Comments</td>
+              </tr>
+              <template for:each={articlePropertiesByCategory} for:item="category">
+                <tr data-id="properties-row" key={category.categoryLabel}>
+                  <td><b data-id="category-label">{category.categoryLabel}</b></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <template for:each={category.propsList} for:item="articleProperties">
+                  <tr data-id="properties-row" key={articleProperties.sectionId}>
+                    <td data-id="section-label">{articleProperties.sectionLabel}</td>
+                    <td style="text-align:center">
+                      <div class="slds-checkbox">
+                        <input type="checkbox" name="options" id={articleProperties.promotedId} data-id="checkbox"
+                          data-categorylabel={category.categoryLabel} data-property="promoted"
+                          data-sectionid={articleProperties.sectionId} onclick={handleCheckboxClick} />
+                        <label class="slds-checkbox__label" for={articleProperties.promotedId}>
+                          <span class="slds-checkbox_faux"></span>
+                          <span class="slds-form-element__label"></span>
+                        </label>
+                      </div>
+                    </td>
+                    <td style="text-align:center">
+                      <div class="slds-checkbox">
+                        <input type="checkbox" name="options" id={articleProperties.commentsId} data-id="checkbox"
+                          data-categorylabel={category.categoryLabel} data-property="comments"
+                          data-sectionid={articleProperties.sectionId} onclick={handleCheckboxClick} />
+                        <label class="slds-checkbox__label" for={articleProperties.commentsId}>
+                          <span class="slds-checkbox_faux"></span>
+                          <span class="slds-form-element__label"></span>
+                        </label>
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+              </template>
+            </table>
+
+          </div>
+
+          <template if:true={changesDetected}>
+            <div class="slds-is-absolute position_button">
+              <lightning-button label="Cancel" title="Cancel" onclick={handleCancelClick} class="slds-m-right_x-small">
+              </lightning-button>
+              <lightning-button label="Save Changes" title="Save Changes" onclick={handleSaveClick}></lightning-button>
+            </div>
+          </template>
+        </div>
+      </template>
+    </lightning-card>
+  </template>
+</template>

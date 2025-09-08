@@ -1,0 +1,12 @@
+<template>
+    <lightning-quick-action-panel header="Generate Partner Agreement">
+        <lightning-messages data-id="formerror"></lightning-messages>
+        <lightning-record-form object-api-name="Account" record-id={recordId} onsuccess={handleSuccess} onsubmit={handleSubmit} fields={fields} mode="view" data-id="form" onload={formOnLoadHandler}>
+        </lightning-record-form>
+        <div class="slds-clearfix">
+            <div class="slds-float_right slds-m-top_large">
+                <lightning-button variant="brand" label="Generate Partner Agreement" onclick={handleNavigate} disabled={foundError}></lightning-button>
+            </div>
+        </div>
+    </lightning-quick-action-panel>
+</template>

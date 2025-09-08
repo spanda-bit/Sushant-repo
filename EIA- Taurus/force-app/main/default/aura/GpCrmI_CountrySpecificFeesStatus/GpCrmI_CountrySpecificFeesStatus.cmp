@@ -1,0 +1,50 @@
+<!-- Component to be used in the Country__c's record page -->
+<aura:component controller="GpCrmI_CountrySpecificFeesStatusCtrl"
+                implements="force:appHostable,flexipage:availableForRecordHome,force:hasRecordId" access="global" >
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    <!-- It represents an Account id -->
+    <aura:attribute name="recordId" type="String" />
+    <aura:attribute name="gppBaseUrl" type="String" />
+    <aura:attribute name="data" type="Object"/>
+    <aura:attribute name="columns" type="List"/>
+    <aura:attribute name="pricingDataLink" type="string"/>
+    <aura:attribute name="countryName" type="string"/>
+    <aura:attribute name="countryIsoCode" type="string"/>
+    
+    <div class="slds-m-bottom_small">
+        <lightning:button
+                          aura:id="refresh"
+                          label="Refresh"
+                          title="Refresh all these fees status"
+                          onclick="{!c.doInit}"
+                          />
+        
+        <lightning:button
+                          aura:id="resync"
+                          label="Re-sync all fees"
+                          title="Send a re-sync event for all the fees for this country"
+                          onclick="{!c.reSync}"
+                          />
+        
+        
+        
+        <a href="{! v.pricingDataLink }" class="slds-button slds-button_neutral" 
+           title="See all the pricing data synced in GPP"
+           target='_blank'>
+            Inspect GPP
+        </a>
+        
+    </div>
+    
+    
+    
+    <lightning:datatable
+                         columns="{! v.columns }"
+                         data="{! v.data }"
+                         showRowNumberColumn="false"
+                         hideCheckboxColumn="true"
+                         columnWidthsMode="fixed"
+                         wrapTextMaxLines="2"
+                         keyField="id"
+                         onrowaction="{!c.handleRowAction }"/>
+</aura:component>

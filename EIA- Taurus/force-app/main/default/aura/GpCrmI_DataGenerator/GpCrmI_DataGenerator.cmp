@@ -1,0 +1,477 @@
+<aura:component implements="force:appHostable" 
+                controller="GpCrmI_DataGeneratorController">
+    
+    <aura:attribute name="data" type="Object"/>
+    <aura:attribute name="columns" type="List"/>
+    <aura:attribute name="showLoading" type="Boolean" default="false" />
+    <aura:attribute name="showOpptyForm" type="Boolean" default="false" />
+    <aura:attribute name="currencies" type="List"/>
+    <aura:attribute name="allCurrencies" type="List"/>
+    <aura:attribute name="selectedCurrency" type="String" default="USD"/> 
+    <aura:attribute name="paymentMethods" type="List"/>
+    <aura:attribute name="selectedPaymentMethod" type="String" default="Wire"/> 
+    <aura:attribute name="isExistingBusiness" type="Boolean" default="false" />
+    
+    <aura:attribute name="errorMessage" type="String" default=""/> 
+    <aura:attribute name="showErrorMessage" type="Boolean" default="false" />
+    
+    <aura:attribute name="isCpq1" type="Boolean" default="false" />
+    <aura:attribute name="cpq1Accounts" type="List" />
+    
+    <aura:attribute name="showDESForm" type="Boolean" default="false" />
+    <aura:attribute name="showContractorOptInForm" type="Boolean" default="false" />
+    <aura:attribute name="showSelfServeForm" type="Boolean" default="false" />
+    <aura:attribute name="companyName" type="String" />
+    
+    <aura:handler name="init" value="{! this }" action="{! c.doInit }"/>
+    
+    <article class="slds-card slds-p-bottom_x-small">
+        
+        <div class="slds-card__body slds-card__body_inner">
+            <div>
+                
+                <lightning:button
+                                  aura:id="openOpptyCpq1FormModal"
+                                  label="New Oppty CPQ 1.0"
+                                  title="New oppty modal for CPQ 1"
+                                  onclick="{!c.openOpptyCpq1FormModal}"
+                                  />
+                
+                <lightning:button
+                                  aura:id="openOpptyFormModal"
+                                  label="New Oppty CPQ 2.0"
+                                  title="New oppty modal"
+                                  onclick="{!c.openOpptyFormModal}"
+                                  />
+                
+                <lightning:button
+                                  aura:id="openDESFormModal"
+                                  label="New DES Platform Event"
+                                  title="New DES Platform Event"
+                                  onclick="{!c.openDESFormModal}"
+                                  />
+                
+                <lightning:button
+                                  aura:id="openContractorOptInFormModal"
+                                  label="New Contractor Opt In Event"
+                                  title="New Contractor Opt In Platform Event"
+                                  onclick="{!c.openContractorOptInFormModal}"
+                                  />                
+                
+                <lightning:button
+                                  aura:id="openSelfServeFormModal"
+                                  label="New Self Serve"
+                                  title="New Self Serve Platform Event"
+                                  onclick="{!c.openSelfServeFormModal}"
+                                  /> 
+                
+                
+                <lightning:button
+                                  aura:id="refreshData"
+                                  label="Refresh"
+                                  title="Refresh"
+                                  onclick="{!c.refreshData}"
+                                  />
+                
+            </div>
+            
+            <div class="slds-text-heading_medium slds-m-top_x-small">Opportunities</div>
+            <lightning:datatable
+                                 columns="{! v.columns }"
+                                 data="{! v.data }"
+                                 hideCheckboxColumn="true"
+                                 wrapTextMaxLines="2"
+                                 keyField="id"
+                                 onrowaction="{! c.handleRowAction }"/>
+            
+            
+        </div>
+    </article>
+    
+    
+    <!-- START loading modal -->
+    <aura:if isTrue="{!v.showLoading}">
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_small" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1">
+            <div class="slds-modal__container">
+                
+                <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                    <p>Loading...</p>
+                    
+                </div>
+                
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+        
+    </aura:if>
+    <!-- END loading modal -->
+    
+    <!-- START opportunity form modal -->
+    <aura:if isTrue="{!v.showOpptyForm}">
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open " aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-2">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <h2 id="modal-heading-01" class="slds-modal__title slds-hyphenate">
+                        New Opportunity
+                        <aura:if isTrue="{! v.isCpq1}">
+                            CPQ 1.0
+                            <aura:set attribute="else">
+                                CPQ 2.0
+                            </aura:set>
+                        </aura:if>
+                    </h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-2">
+                    <p>
+                        <div class="slds-form-element">
+                            <div class="slds-form-element__control">
+                                <lightning:select name="select5" aura:id="newOrExistingBusiness" 
+                                                  onchange="{! c.onBusinessChange }" label="Opportunity Type" disabled="{! v.isCpq1}">
+                                    <aura:if isTrue="{! v.isCpq1}">
+                                        <option value="existingBusiness">Existing Business</option>
+                                        <aura:set attribute="else">
+                                            <option value="newBusiness">New Business</option>
+                                            <option value="existingBusiness">Existing Business</option>
+                                        </aura:set>
+                                    </aura:if>
+                                    
+                                </lightning:select>
+                            </div>
+                        </div>
+                        <aura:if isTrue="{! v.isExistingBusiness}">
+                            <div class="slds-form-element">
+                                <div class="slds-form-element__control">
+                                    
+                                    <aura:if isTrue="{! v.isCpq1}">
+                                        
+                                        <lightning:select name="accountIdSelect" label="Select an Account" 
+                                                          aura:id="accountIdSelect">
+                                            <aura:iteration items="{!v.cpq1Accounts}" var="option">
+                                                <option text="{!option.accountName}" value="{!option.accountId}"/>
+                                            </aura:iteration>
+                                        </lightning:select>
+                                        
+                                        
+                                        <aura:set attribute="else">
+                                            <lightning:input type="text" name="accountId" aura:id="accountId" value=""
+                                                             label="Account Id" />
+                                            
+                                        </aura:set>
+                                    </aura:if>
+                                    
+                                </div>
+                            </div>
+                        </aura:if>
+                        <div class="slds-form-element">
+                            <div class="slds-form-element__control">
+                                <lightning:select name="select44" aura:id="withQuote" label="With Quote">
+                                    <option value="yes">Yes</option>
+                                    <option value="no">No</option>
+                                </lightning:select>
+                            </div>
+                        </div>
+                        <div class="slds-form-element slds-hide">
+                            <div class="slds-form-element__control">
+                                <lightning:select name="select45" aura:id="withMsa" label="With MSA">
+                                    <option value="no">No</option>
+                                    <option value="yes">Yes</option>
+                                </lightning:select>
+                            </div>
+                        </div>
+                        
+                        <div class="slds-form-element">
+                            <div class="slds-form-element__control">
+                                <lightning:select name="select4" aura:id="msaType" label="MSA Type" 
+                                                  onchange="{! c.onMsaChange }">
+                                    <option value="MSA">US and Canada (USD, CAD)</option>
+                                    <option value="MSA - Ireland">Ireland (EUR, GBP)</option>
+                                    <option value="MSA - Ireland for UK Client">Ireland for UK client (EUR, GBP)</option>
+                                    <option value="MSA - Singapore">Singapore (USD, SGD, AUD)</option>
+                                </lightning:select>
+                            </div>
+                        </div>
+                        
+                        <div class="slds-form-element">
+                            <div class="slds-form-element__control">
+                                <lightning:select name="select2" aura:id="currency" label="Currency" 
+                                                  onchange="{! c.onCurrencyChange }" value="{!v.selectedCurrency}" >
+                                    <aura:iteration items="{! v.currencies}" var="item">
+                                        <option value="{!item}">{! item}</option>
+                                    </aura:iteration>
+                                    
+                                </lightning:select>
+                            </div>
+                        </div>
+                        <div class="slds-form-element">
+                            <div class="slds-form-element__control">
+                                <lightning:select name="select3" aura:id="paymentMethod" label="Payment method" value="{!v.selectedPaymentMethod}">
+                                    
+                                    <aura:iteration items="{! v.paymentMethods}" var="item">
+                                        <option value="{!item}">{! item}</option>
+                                    </aura:iteration>
+                                    
+                                </lightning:select>
+                            </div>
+                        </div>
+                        
+                        <div class="slds-form-element">
+                            <div class="slds-form-element__control">
+                                <lightning:select name="select6" aura:id="pricingModel" label="Pricing Model">
+                                    <aura:if isTrue="{! v.isCpq1}">
+                                        <option value="Enterprise">Enterprise</option>
+                                        <option value="Standard">Standard</option>
+                                        <option value="Contractor Only">Contractor Only</option>
+                                        <aura:set attribute="else">
+                                            <option value="Meridian Core">Meridian Core</option>
+                                            <option value="Meridian Prime">Meridian Prime</option>
+                                            <option value="Contractor Only">Contractor Only</option>
+                                        </aura:set>
+                                    </aura:if>
+                                </lightning:select>
+                            </div>
+                        </div>
+                        
+                    </p>
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning:button
+                                      aura:id="closeOpptyFormModalButton"
+                                      label="Cancel"
+                                      title="Cancel"
+                                      onclick="{!c.closeOpptyFormModal}"
+                                      />
+                    
+                    
+                    <lightning:button
+                                      aura:id="createOpptyButton"
+                                      variant="brand"
+                                      label="Save"
+                                      title="Save"
+                                      onclick="{!c.createOpptyWithoutParams}"
+                                      />
+                    
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </aura:if>
+    <!-- END opportunity form modal -->
+    
+    <!-- START DES form modal -->
+    <aura:if isTrue="{!v.showDESForm}">
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open " aria-labelledby="modal-heading-03" aria-modal="true" aria-describedby="modal-content-id-3">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <h2 id="modal-heading-03" class="slds-modal__title slds-hyphenate">
+                        New DES Platform Event
+                        
+                    </h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-3">
+                    <p class="slds-m-bottom_xx-small">
+                        It generates random names but it is possible to use an existing DES id to update the Lead.
+                        If you use a new DES id with an exsiting email, the platform event will be created but under the hood
+                        the Lead creation will fail and a new CRM Integration DTO will be created with the details.
+                    </p>
+
+                    <p>
+                        
+                        <div class="slds-form-element">
+                            <div class="slds-form-element__control">
+                                <lightning:input type="text" name="desId" label="DES Id" aura:id="desId" />
+                            </div>
+                        </div>
+                        
+                        <div class="slds-form-element">
+                            <div class="slds-form-element__control">
+                                <lightning:input type="text" name="leadName" label="Lead name" aura:id="leadName" />
+                            </div>
+                        </div>
+                        
+                        <div class="slds-form-element">
+                            <div class="slds-form-element__control">
+                                <lightning:input type="email" name="leadEmail" label="Lead email" aura:id="leadEmail" />
+                            </div>
+                        </div>
+                        
+                        
+                    </p>
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning:button
+                                      aura:id="closeDESFormModalButton"
+                                      label="Cancel"
+                                      title="Cancel"
+                                      onclick="{!c.closeDESFormModal}"
+                                      />
+                    
+                    
+                    <lightning:button
+                                      aura:id="createDESButton"
+                                      variant="brand"
+                                      label="Create"
+                                      title="Create"
+                                      onclick="{!c.createDESPlatformEvent}"
+                                      />
+                    
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </aura:if>
+    <!-- END DES form modal -->
+    
+    <!-- START Contractor Opt In form modal -->
+    <aura:if isTrue="{!v.showContractorOptInForm}">
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open " aria-labelledby="modal-heading-04" aria-modal="true" aria-describedby="modal-content-id-4">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <h2 id="modal-heading-03" class="slds-modal__title slds-hyphenate">
+                        New Contractor Opt In Platform Event
+                        
+                    </h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-3">
+                    <p class="slds-m-bottom_xx-small">
+                        It creates a new platform event for Contractor Opt In with a given account id.
+                        After submitting this form, await for the Existing Business Oppty to be created and await even more
+                        to be closed as won
+                    </p>
+
+                    <p>
+                        
+                        <div class="slds-form-element">
+                            <div class="slds-form-element__control">
+                                <lightning:input type="text" name="accountId" label="Account Id" aura:id="accountId" />
+                            </div>
+                        </div>
+                        
+                        
+                        
+                        
+                    </p>
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning:button
+                                      aura:id="closeContractorOptInFormModalButton"
+                                      label="Cancel"
+                                      title="Cancel"
+                                      onclick="{!c.closeContractorOptInFormModal}"
+                                      />
+                    
+                    
+                    <lightning:button
+                                      aura:id="createContractorOptInButton"
+                                      variant="brand"
+                                      label="Create"
+                                      title="Create"
+                                      onclick="{!c.createContractorOptInPlatformEvent}"
+                                      />
+                    
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </aura:if>
+    <!-- END Contractor Opt In form modal -->
+    
+    <!-- START Self Serve form modal -->
+    <aura:if isTrue="{!v.showSelfServeForm}">
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open " aria-labelledby="modal-heading-05" aria-modal="true" aria-describedby="modal-content-id-5">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <h2 id="modal-heading-03" class="slds-modal__title slds-hyphenate">
+                        New Self Serve Platform Event
+                        
+                    </h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-3">
+                    
+                    <p class="slds-m-bottom_xx-small">
+                        It creates a new platform event for Self Serve with a given company name and currency.
+                        The rest of the parameters for the self serve platform event will be generated randomply.
+                        Depending on the currency selected, it will be the country used for the billing address and
+                        contracting country (MSA).
+                        After submitting this form, await for the New Business Oppty to be created and closed.
+                    </p>
+                    
+                    <p>
+                        
+                        <div class="slds-form-element">
+                            <div class="slds-form-element__control">
+                                <lightning:input type="text" name="companyName" label="Company Name"
+                                                 aura:id="companyName" value="{! v.companyName}" />
+                            </div>
+                        </div>
+                        <div class="slds-form-element">
+                            <div class="slds-form-element__control">
+                                <lightning:select name="select22" aura:id="currency" label="Currency"  value="{!v.selectedCurrency}" >
+                                    <aura:iteration items="{! v.allCurrencies}" var="item">
+                                        <option value="{!item}">{! item}</option>
+                                    </aura:iteration>
+                                    
+                                </lightning:select>
+                            </div>
+                        </div>
+                        
+                        
+                        
+                    </p>
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning:button
+                                      aura:id="closeSelfServeFormModalButton"
+                                      label="Cancel"
+                                      title="Cancel"
+                                      onclick="{!c.closeSelfServeFormModal}"
+                                      />
+                    
+                    
+                    <lightning:button
+                                      aura:id="createSelfServeButton"
+                                      variant="brand"
+                                      label="Create"
+                                      title="Create"
+                                      onclick="{!c.createSelfServe}"
+                                      />
+                    
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </aura:if>
+    <!-- END Self Serve form modal -->
+    
+    <!-- START error message modal -->
+    <aura:if isTrue="{!v.showErrorMessage}">
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_medium" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-2">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <h2 id="modal-heading-01" class="slds-modal__title slds-hyphenate slds-text-color_error">Error</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-2">
+                    <p>
+                        <textarea id="textarea-id-05" disabled="" rows="25"  class="slds-textarea">
+                            {!v.errorMessage}
+                        </textarea>
+                        
+                    </p>
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning:button
+                                      aura:id="closeErrorMessageModalButton"
+                                      label="Close"
+                                      title="Close"
+                                      variant="brand"
+                                      onclick="{!c.closeErrorMessageModal}"
+                                      />
+                    
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </aura:if>
+    <!-- END error message modal -->
+    
+    
+</aura:component>

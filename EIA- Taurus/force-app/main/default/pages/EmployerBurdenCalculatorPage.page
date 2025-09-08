@@ -1,0 +1,16 @@
+<apex:page standardController="Employer_Burden_Calculation__c" recordSetVar="employerBurdenCalculations">
+<apex:includeLightning />
+<div id="lightning"> </div>
+<script>
+$Lightning.use(
+"c:employerBurdenCalculatorAPP",
+function() {
+$Lightning.createComponent(
+"c:employerBurdenCalculatorV2",
+{},
+"lightning"
+);
+}
+);
+</script>
+</apex:page>

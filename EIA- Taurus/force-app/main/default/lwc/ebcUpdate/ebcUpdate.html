@@ -1,0 +1,49 @@
+<template>
+    <!--Loading Spinner-->
+    <template if:true={isLoading}>
+        <div class="spinnerContainer">
+            <lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
+        </div>
+    </template>
+
+    <!--Pop Up Dialogue-->
+    <!-- <template if:true={isOpenModal}>
+        <template if:true={dialogueFields}>
+            <div class="slds-modal__container">
+               
+                <header class="slds-modal__header">
+                    <h2 class="slds-modal__title slds-hyphenate">Edit {clone.Name}</h2>
+                    
+                    <p class="slds-m-top_x-small">
+                        The employer burden component has been cloned. <br>
+                        Optionally, you can make adjustments below. <br>
+                        Click "Finish" to confirm and navigate to the new record.
+                    </p>     
+                </header>
+                <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                    <lightning-record-edit-form 
+                        object-api-name="Employer_Burden_Component__c" 
+                        record-id={clone.Id}
+                        onsubmit={handleSubmit}
+                        onsuccess={handleSuccess}
+                        onerror={handleError}
+                    >
+                        <div for:each={dialogueFields} for:item="field" key={field}>
+                            <lightning-input-field field-name={field}> </lightning-input-field>
+                        </div>
+                        <div class="slds-var-m-top_medium">
+                            <lightning-button variant="brand" type="submit" label="Finish">
+                            </lightning-button>
+                        </div>
+                    </lightning-record-edit-form>
+                </div>
+            </div>
+        </template>
+        <template if:false={dialogueFields}>
+            <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+        </template>
+    </template> -->
+
+    <!--Backdrop-->
+    <div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+</template>

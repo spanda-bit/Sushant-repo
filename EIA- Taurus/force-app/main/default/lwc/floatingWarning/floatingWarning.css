@@ -1,0 +1,18 @@
+.custom-modal-header {
+    background-color: #16325c; /* Dark Blue Background */
+    color: white; /* White Text */
+    border-bottom: 1px solid #001639;
+}
+
+.custom-modal-content {
+    background-color: #16325c; /* Dark Blue Background */
+    color: white; /* White Text */
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+/* Ensure links and strong text inside the modal are also visible */
+.custom-modal-content a,
+.custom-modal-content strong {
+    color: white;
+}

@@ -1,0 +1,22 @@
+<aura:component implements="flexipage:availableForRecordHome,force:hasRecordId" access="global" >
+    
+    <aura:attribute name="dtoRecord" type="Object"/>
+    <aura:attribute name="recordLoadError" type="String"/>
+    <aura:attribute name="payload" type="String"/>
+    
+    <force:recordData aura:id="recordLoader"
+                      recordId="{!v.recordId}"
+                      fields="Name, Payload__c"
+                      targetFields="{!v.dtoRecord}"
+                      targetError="{!v.recordLoadError}"
+                      recordUpdated="{!c.recordUpdated}"
+                      />
+    
+
+            <textarea id="textarea-id-01" disabled="" rows="50" placeholder="Placeholder text…" class="slds-textarea">
+                {!v.payload}
+            </textarea>
+ 
+    
+    
+</aura:component>

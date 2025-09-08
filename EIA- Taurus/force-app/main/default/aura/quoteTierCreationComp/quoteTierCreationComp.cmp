@@ -1,0 +1,120 @@
+<aura:component  controller="quoteTierCreationController"  implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction" access="Global">
+    <aura:html tag="style">
+        .slds-modal__container{
+        height: 700px;
+        max-width: 70rem !important;
+        width:80% !important;
+        overflow-y: auto;
+        }
+        .modal-body{
+        height : unset !important;
+        max-height: unset !important;
+        }
+    </aura:html>
+    <aura:attribute name="QuoteId" type="string"/>
+    <aura:attribute name="QuoteLineId" type="string"/>
+    <aura:attribute name="ShowChildComp" type="boolean" default="false"/>
+    <aura:attribute name="QuoteLineList" type="List"/>
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    <!--Event handler for Add and Delete Row Event which is fire from Child Component-->    
+    <aura:handler name="DeleteRowEvt" event="c:DeleteRowEvt" action="{!c.removeDeletedRow}"/>
+    <aura:handler name="AddRowEvt" event="c:AddNewRowEvt" action="{!c.addNewRow}"/>
+    <aura:attribute name="quoteTierList" type="Quote_Line_Tiers__c[]"/>
+    <aura:attribute name="ProductName" type="String"/>
+    <lightning:card title="Enter Quote Line Tiers" iconName="standard:event">
+        <div class="exampleHolder">             
+            <lightning:button class="slds-m-right_x-small" label="Back To Quote" onclick="{!c.cancel}"/>
+        </div>
+    </lightning:card> 
+    <aura:iteration items="{!v.QuoteLineList}" var="quo" indexVar="i">
+        <!--Aura Attribute for store Contact Object List as Array--> 
+        <!--Header Part-->
+        
+        <div class="slds-page-header">
+            <h1 class="slds-page-header__title"><button class="slds-button" type="button" onclick="{!c.ShowChild}" id="{!quo.Id}" ><lightning:icon iconName="utility:add" class="slds-icon slds-icon_small" size="small" alternativeText="Add"/></button>  &nbsp;&nbsp;&nbsp;&nbsp;{!quo.SBQQ__Product__r.Name}</h1>                            
+        </div>
+    </aura:iteration>   
+    <aura:if isTrue="{!v.ShowChildComp}">
+        <!--###### MODAL BOX Start######--> 
+        <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-modal_small slds-fade-in-open">
+            <div class="slds-modal__container">
+                <!-- ###### MODAL BOX HEADER Start ######-->
+                <header class="slds-modal__header">
+                    <lightning:buttonIcon iconName="utility:close"
+                                          onclick="{! c.closeModel }"
+                                          alternativeText="close"
+                                          variant="bare-inverse"
+                                          class="slds-modal__close"/>
+                    <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">Create Quote Line Tiers for {!v.ProductName}</h2>
+                </header>
+                <!--###### MODAL BOX BODY Part Start######-->
+                <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">                     
+                    <!--Table Part-->           
+                    <div class="slds-scrollable">
+                        <table class="slds-table slds-table_bordered slds-table_cell-buffer"> 
+                            <thead>
+                                <tr class="slds-text-title_caps">
+                                    <th scope="col">
+                                        <div class="slds-truncate">S.No</div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="slds-truncate" title="Name">Quote Tier Name</div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="slds-truncate" title="Lower Bound">Lower Bound</div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="slds-truncate" title="Upper Bound">Upper Bound</div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="slds-truncate" title="Monthly Service Fee">Monthly Service Fee</div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="slds-truncate" title="Monthly Fee">Monthly Fee Variable</div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="slds-truncate" title="Min Monthly Service Fe">Min Monthly Service Fee</div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="slds-hide" title="Quote Line">Quote Line</div>
+                                    </th>
+                                </tr>
+                            </thead>   
+                            <tbody> 
+                                
+                                <aura:iteration items="{!v.quoteTierList}" var="item" indexVar="index">
+                                    
+                                    <c:quoteTierCreationChildComp QuoteTierInstance="{!item}" rowIndex="{!index}" QuoteLineId="{!v.QuoteLineId}"/>
+                                    
+                                </aura:iteration>
+                                
+                            </tbody>
+                        </table>
+                    </div>
+                    <br/>
+                    <!--Save Button which is call Save js function on click --> 
+                    <div style="float:left;">
+                        <lightning:button class="slds-m-top_small" variant="brand" type="submit" name="Save" label="Save" onclick="{!c.Save}"/>
+                    </div>
+                    <div style="float:right;">
+                        <lightning:button variant="neutral" 
+                                          label="Cancel"
+                                          class="slds-m-top_small"
+                                          title="Cancel"
+                                          onclick="{!c.closeModel}"/>
+                    </div>
+                    
+                    
+                    
+                    
+                </div>
+                
+                
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+        <!--###### MODAL BOX Part END Here ######-->
+    </aura:if>
+    
+    
+</aura:component>

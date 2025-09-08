@@ -1,0 +1,8 @@
+<aura:component implements="lightning:availableForFlowScreens">
+    <aura:attribute name="nextButton" type="String" default="Next"/>
+    <!--<aura:handler name="init" value="{!this}" action="{!c.init}"/>-->
+	<aura:attribute name="recId" type="String"/>
+    <aura:attribute name="onFinalPage" type="Boolean" default="false"/>
+    <aura:attribute name="buttonClick" type="String" default="" />
+    <center><lightning:button variant="neutral" label="{!v.nextButton}" name="ButtonNext1" onclick="{!c.init}" />  </center>
+</aura:component>

@@ -1,0 +1,31 @@
+<aura:component implements="force:hasRecordId,flexipage:availableForAllPageTypes,force:lightningQuickAction" controller="customAMAssignmentController">
+    
+    <aura:attribute name="recordId" type="String"/>
+    <aura:attribute name="accFields" type="String[]" default="['Name','Proffesional_Account_Manager__c','Tier_Level__c','Type']"/>
+    <aura:attribute name="flag" type="Boolean" default="false"/>
+    
+    <aura:handler name="init" value="{!this}" action="{!c.init}"/>
+    
+    <div>
+        <lightning:recordForm
+                              aura:id="myRecordForm"
+                              recordId="{!v.recordId}"
+                              objectApiName="Account"
+                              fields="{!v.accFields}"
+                              columns="2"
+                              mode="view"/>
+    </div>
+    <div>
+        <aura:renderIf isTrue="{!v.flag}">
+            <lightning:button variant="brand" label="Assign New AM" onclick="{!c.runDE}" />
+            <aura:set attribute="else">
+                <div class="alert" style="padding: 20px;background-color: #f44336;color: white;">
+                    <strong>The Account Type most be 'Client' in order to execute DE to assign a new AM.</strong>
+                </div>
+            </aura:set>
+        </aura:renderIf> 
+        
+    </div>
+    
+    
+</aura:component>

@@ -1,0 +1,48 @@
+<apex:page lightningStylesheets="true" controller="UnsubscribeController" showHeader="false" sidebar="false">
+    <style>
+        .footer {
+            background-color: #0000FF;
+            padding: 10px;
+            text-align: center;
+            color: #fff;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+        }
+        .content {
+            padding-bottom: 60px; /* Adjust this value based on footer height */
+        }
+    </style>
+    <apex:form id="unsubscribeForm">
+        <!-- Branding Header -->
+        <div style="background-color: #0000FF; padding: 10px; text-align: center;">
+            <apex:image url="{!URLFOR($Resource.gp_logo_blue)}" style="height: 40px;"/>
+        </div>
+
+        <!-- Unsubscribe Form -->
+        <div style="max-width: 400px; margin: 50px auto; padding: 20px; border: 1px solid #ddd; border-radius: 10px; background-color: #ffffff;">
+            <h2 style="text-align: center; color: #4A90E2;">Unsubscribe</h2>
+            <apex:messages style="margin-bottom: 20px;" />
+
+            <!-- Unsubscribe Option -->
+            <apex:outputPanel rendered="{!NOT(isUnsubscribed)}">
+                <p style="color: #555;">Please check the box below if you want to opt out of our communications.</p>
+                <div style="margin-bottom: 20px;">
+                    <apex:inputCheckbox value="{!optOut}" id="optOutCheckbox" />
+                    <label for="optOutCheckbox" style="color: #555;">I want to unsubscribe.</label>
+                </div>
+                <apex:commandButton value="Update Preferences" action="{!processUnsubscribe}" styleClass="btn btn-primary" style="width: 100%; background-color: #4A90E2; color: #000; border: none; padding: 10px; border-radius: 5px;" />
+            </apex:outputPanel>
+
+            <!-- Confirmation Message -->
+            <apex:outputPanel rendered="{!isUnsubscribed}">
+                <p style="color: #555;">Your preferences have been updated. You have been unsubscribed.</p>
+            </apex:outputPanel>
+        </div>
+
+        <!-- Branding Footer -->
+        <div class="footer">
+            <p style="margin: 0;">&copy; 2025 G-P.com. All rights reserved.</p>
+        </div>
+    </apex:form>
+</apex:page>

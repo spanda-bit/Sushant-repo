@@ -1,0 +1,51 @@
+.wrapper {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+._footer {
+  display: flex;
+  justify-content: space-between;
+}
+
+._footerNoArticles {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.syncItemList {
+  width: 350px;
+  /*margin: 40px auto;*/
+  margin: 20px auto 40px auto;
+}
+
+.syncItemWrapper {
+  height: 45px;
+  display: flex;
+  background-color: #f3f2f2;
+}
+
+.syncItemTitle {
+  width: 250px;
+  height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spinnerWrapper {
+  position: relative;
+}
+
+.status_success {
+  --sds-c-icon-color-foreground-default: rgb(46, 132, 74);
+}
+
+.status_failed {
+  --sds-c-icon-color-foreground-default: rgb(234, 0, 30);
+}
+
+.status_success,
+.status_failed {
+  display: flex;
+}

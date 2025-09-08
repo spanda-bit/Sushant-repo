@@ -1,0 +1,91 @@
+<template>
+    <template if:true={localCurrency}>
+        <div class="slds-box slds-theme_info slds-m-bottom_medium">
+            <p><strong>Professional Income should be entered in {localCurrency}</strong></p>
+            <p>Calculation records will be deleted after 10 days if not updated.</p>
+        </div>
+    </template>
+
+    <div class="slds-box slds-theme_default slds-m-bottom_large">
+        <h2 class="slds-text-heading_medium slds-m-bottom_small">Employer Burden Calculation Form</h2>
+        <div class="slds-grid slds-wrap slds-gutters">
+
+            <div class="slds-col slds-size_1-of-2">
+                <lightning-input label="Name" value={recordId} disabled></lightning-input>
+            </div>
+
+            <div class="slds-col slds-size_1-of-2">
+                <lightning-combobox
+                    label="Country"
+                    value={selectedCountry}
+                    placeholder="Select a Country"
+                    options={countryOptions}
+                    onchange={handleCountryChange}>
+                </lightning-combobox>
+            </div>
+
+            <div class="slds-col slds-size_1-of-2">
+                <lightning-input
+                    type="number"
+                    label="Annual Income"
+                    value={annualIncome}
+                    onchange={handleIncomeChange}>
+                </lightning-input>
+            </div>
+
+            <template if:true={showSubTerritory}>
+                <div class="slds-col slds-size_1-of-2">
+                    <lightning-combobox
+                        label="Sub-Territory (if applicable)"
+                        value={selectedSubTerritory}
+                        placeholder="Select a Sub-Territory"
+                        options={subTerritoryOptions}
+                        onchange={handleSubTerritoryChange}>
+                    </lightning-combobox>
+                </div>
+            </template>
+
+            <template if:true={isGermany}>
+                <div class="slds-col slds-size_1-of-2">
+                    <lightning-input type="checkbox" label="Has Compulsory Health Insurance?" checked={hasCompulsoryHealthInsurance} onchange={handleHealthInsuranceChange}></lightning-input>
+                </div>
+            </template>
+
+            <div class="slds-col slds-size_1-of-2">
+                <lightning-input
+                    type="date"
+                    label="Date of Calculation"
+                    onchange={handleDateChange}>
+                </lightning-input>
+            </div>
+        </div>
+
+        <div class="slds-m-top_medium">
+            <lightning-button label="Calculate" variant="brand" onclick={handleCalculate}></lightning-button>
+        </div>
+    </div>
+
+    <template if:true={subTerritoryData}>
+        <h3 class="slds-text-heading_small">📌 Employer Burden Sub-Territories (Calculated)</h3>
+        <div class="slds-box slds-m-bottom_large">
+            <lightning-datatable
+                key-field="Id"
+                data={subTerritoryData}
+                columns={subTerritoryColumns}
+                hide-checkbox-column>
+            </lightning-datatable>
+        </div>
+    </template>
+
+    <template if:true={calculationData}>
+        <h3 class="slds-text-heading_small">🔄 Calculation Components</h3>
+        <div class="slds-box slds-m-bottom_large">
+            <lightning-datatable
+                key-field="Id"
+                data={calculationData}
+                columns={calculationColumns}
+                hide-checkbox-column>
+            </lightning-datatable>
+        </div>
+    </template>
+</template>

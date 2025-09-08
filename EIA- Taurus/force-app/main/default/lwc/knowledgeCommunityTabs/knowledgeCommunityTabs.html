@@ -1,0 +1,107 @@
+<template >
+    <div class="slds-grid slds-wrap">
+        <div class="slds-col slds-size_1-of-5">
+            <c-knowledge-community-side-menu onrerender={handleSelection} categoryname={currentCat}></c-knowledge-community-side-menu>
+        </div>
+        
+        <div  class="slds-col slds-size_4-of-5">
+            
+            <div lwc:if={currectCategoryLabel} class="slds-p-around_medium lgc-bg slds-text-heading_medium slds-box slds-theme_default" style="margin-left: 15px;">
+                Selected Category : {currectCategoryLabel}
+            </div>
+            <div lwc:elseif={currentCatLabel} class="slds-p-around_medium lgc-bg slds-text-heading_medium slds-box slds-theme_default" style="margin-left: 15px;">
+                Selected Category : {currentCatLabel}
+            </div>
+
+            <div class="slds-p-around_medium lgc-bg">
+                <div class="slds-text-heading_small">What are you looking for?</div>
+           
+                <lightning-input type="text" styleclass='searchbox' label="" value={searchstring} onchange={handleUpdateSearchstring}></lightning-input>
+                <br/>
+                <lightning-input type="toggle" message-toggle-active ="" message-toggle-inactive="" label="Limit search to this category" name="input1" onchange={toggleStatus}></lightning-input><br/>
+				<div class="slds-m-bottom_medium">
+                <lightning-button variant="brand" label="Search" title="Download action with base variant" icon-name="utility:search" onclick={searchArticles} class="slds-m-left_x-small"></lightning-button>
+				</div>
+				
+                <lightning-card  title={cardTitle} icon-name="standard:search" if:true={renderSearchTable}>
+                    <div>
+                        <template if:true={renderSearchTable}>
+                            <!--LIGHTNING DATATABLE-->
+                            <div style="height:400px">
+                                <lightning-datatable key-field="Id" data={recordsToDisplay} hide-checkbox-column="true" columns={columns} sorted-by={sortBy} sorted-direction={sortDirection} onsort={doSorting}></lightning-datatable>
+                            </div>
+                            <div class="slds-grid slds-grid_vertical-align-center slds-grid_align-spread" style="padding-top: 0.5em;">
+                                <!--RECORDS PER PAGE-->
+                                <div class="slds-col">
+                                    <div class="slds-list_inline slds-p-bottom_xx-small">
+                                        <label class="slds-text-color_weak slds-p-horizontal_x-small" for="recordsPerPage">Page Size:</label>
+                                        <div class="slds-select_container">
+                                            <select class="slds-select" id="recordsPerPage" onchange={handleRecordsPerPage}>
+                                                <template for:each={pageSizeOptions} for:item="option">
+                                                    <option key={option} value={option}>{option}</option>
+                                                </template>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!--PAGE NAVIGATION-->
+                                <div class="slds-align_absolute-center" style="height:5rem">
+                                    <lightning-button disabled={bDisableFirst} icon-name="utility:jump_to_left" label="First" class="slds-p-horizontal_x-small" alternative-text="first page" onclick={firstPage}></lightning-button>
+                                    <lightning-button disabled={bDisableFirst} icon-name="utility:chevronleft" label="Previous" alternative-text="Previous" onclick={previousPage}></lightning-button>
+                                    &nbsp;
+                                    <span class="slds-badge">Showing {pageNumber} &nbsp;of&nbsp; {totalPages} &nbsp;&nbsp;Page(s)</span>
+                                    &nbsp;
+                                    <lightning-button disabled={bDisableLast} icon-name="utility:chevronright" label="Next" alternative-text="Next" onclick={nextPage} class="slds-p-horizontal_x-small" icon-position="right"></lightning-button>
+                                    <lightning-button disabled={bDisableLast} icon-name="utility:jump_to_right" label="Last" alternative-text="last page" onclick={lastPage} icon-position="right"></lightning-button>
+                                </div>
+                                <!--TOTAL RECORDS-->
+                                <div class="slds-clearfix">
+                                    <div class="slds-float_right">
+                                        <span class="slds-badge"> Total Records: {totalRecords}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+              
+            </lightning-card>
+             <lightning-card class="lgc-bg" title={cardTitle} icon-name="standard:search" if:true={noSearchResultFound}>
+       
+                <div class="slds-p-around_medium lgc-bg slds-text-heading_medium">
+                    No articles match your search
+                </div>
+          
+        </lightning-card>
+            </div>
+			
+
+            <div class="slds-grid slds-wrap slds-grid_align-center.">
+                
+                <template for:each={wrapped_records} for:item="w_record">
+                    <div class="slds-col slds-size_1-of-4 slds-m-around_small" key={w_record}>
+                        <c-knowledge-category-visualizer onrerender={handleSelection} key={w_record} displayfooter={footerRender} categoryname={w_record}></c-knowledge-category-visualizer>
+                    </div>
+                </template>
+            </div>
+            <div if:true={isBackButton} style="margin-bottom: 8px">
+                <lightning-button variant="brand" label="Back" title="Back" onclick={handleBackButton} class="slds-m-left_x-small"></lightning-button>
+            </div>
+            <c-knowlede-articles-table keyvalue={currentCat}></c-knowlede-articles-table>
+            <div class="slds-text-heading_large slds-text-align_center">Quick Links</div>
+            
+            <div class="slds-grid slds-wrap slds-grid_align-center.">
+            <div class="slds-col slds-size_1-of-4 slds-m-around_small">
+                <c-knowledge-community-recent></c-knowledge-community-recent>
+            </div>
+            <div class="slds-col slds-size_1-of-4 slds-m-around_small">
+                <c-knowledge-community-active></c-knowledge-community-active>
+            </div>
+            <div class="slds-col slds-size_1-of-4 slds-m-around_small">
+                <c-knowledge-community-reports></c-knowledge-community-reports>
+            </div>
+            </div>
+        </div>
+    </div>
+  
+
+</template>

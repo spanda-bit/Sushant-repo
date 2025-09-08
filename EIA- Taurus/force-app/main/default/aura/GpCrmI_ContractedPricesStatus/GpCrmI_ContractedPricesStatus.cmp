@@ -1,0 +1,30 @@
+<!-- Component to be used in the Account's record page -->
+<aura:component controller="GpCrmI_ContractedPricesStatusController"
+                implements="force:appHostable,flexipage:availableForRecordHome,force:hasRecordId" 
+                access="global" >
+	
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    <!-- It represents an Account id -->
+    <aura:attribute name="recordId" type="String" />
+    <aura:attribute name="data" type="Object"/>
+    <aura:attribute name="columns" type="List"/>
+    
+    <div class="slds-m-bottom_small">
+        <lightning:button
+                          aura:id="refresh"
+                          label="Refresh"
+                          title="Refresh all these fees status"
+                          onclick="{!c.doInit}"/>
+        
+    </div>
+    
+    <lightning:datatable
+                         columns="{! v.columns }"
+                         data="{! v.data }"
+                         showRowNumberColumn="false"
+                         hideCheckboxColumn="true"
+                         columnWidthsMode="auto"
+                         wrapTextMaxLines="10"
+                         keyField="id"/>
+    
+</aura:component>
