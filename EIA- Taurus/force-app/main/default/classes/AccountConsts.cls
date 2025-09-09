@@ -5,7 +5,7 @@
  * @last modified on  : 11-12-2024
  * @last modified by  : Maciej Konczal
  **/
-// hello test AMAN
+// hello test AMAN 1234
 public class AccountConsts {
     public static final AccountConsts INSTANCE = new AccountConsts();
 
